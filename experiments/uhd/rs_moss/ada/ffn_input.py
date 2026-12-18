@@ -3,7 +3,6 @@
 import torch
 
 from .matmul import mm
-from .rank32 import expand
 from .skin_epilogue import project
 
 
@@ -11,8 +10,14 @@ def run(g, wt, dh, d, cfg):
     return project(g, wt, dh, d, False, None, None, cfg)
 
 
+def config(device):
+    if torch.cuda.get_device_capability(device) == (12, 0):
+        return (64, 128, 64, 4, 3, 8)
+    return (128, 256, 32, 8, 3, 16)
+
+
 class CheckedInput:
-    """Only the two non-square shapes share the unsplit reference accumulation."""
+    """Allow input fusion only for an exact local reference match."""
 
     def __init__(self):
         self.allowed = {}
@@ -20,20 +25,20 @@ class CheckedInput:
 
     def __call__(self, x, w, h, d):
         def ref():
-            return expand(mm(x, w), h, d, False)
+            return mm(x, w) + (h @ d)
 
         m = x.size(0)
         if (
-            m not in (4046, 4047)
-            or x.size(1) != 16384
+            x.size(1) != 16384
             or not x.is_cuda
-            or torch.cuda.get_device_capability(x.device) != (8, 9)
+            or torch.cuda.get_device_capability(x.device) not in ((8, 9), (12, 0))
         ):
             self.hits["input_dx_stock"] += 1
             return ref()
-        key = (x.device, m)
+        key = (x.device, m, h.size(1))
         if self.allowed.get(key, True):
-            y = run(x, w, h, d, (128, 256, 32, 8, 3, 16))
+            cfg = config(x.device)
+            y = run(x, w, h, d, cfg)
             if key not in self.allowed:
                 old = ref()
                 self.allowed[key] = torch.equal(y.view(torch.int16), old.view(torch.int16))

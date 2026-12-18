@@ -1,6 +1,7 @@
 """Per-instance hooks for one backward pass per graph, with no activation offload."""
 import os
 from collections import Counter
+import math
 from contextlib import contextmanager, ExitStack
 from functools import partial
 
@@ -109,7 +110,7 @@ def run(model):
         if not (layer.training and owner.training and torch.is_grad_enabled()
                 and owner.dropout is owner.module_dropout is owner.rank_dropout is None
                 and type(owner.multiplier) in (int, float) and owner.multiplier == 1
-                and type(owner.scale) in (int, float) and owner.scale in (0.5, 1.0)
+                and type(owner.scale) in (int, float) and 0 < owner.scale < math.inf
                 and x.dtype == layer.weight.dtype == torch.bfloat16):
             hits['unit_skip'] += 1
             return finish(original(x))

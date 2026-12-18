@@ -1,0 +1,1177 @@
+{
+  "mode": "boost",
+  "stock_stream": false,
+  "norm_control": false,
+  "inplace_control": false,
+  "sliced_control": false,
+  "situ_mode": "base",
+  "reference_host": false,
+  "dataset": "lengths",
+  "tile": "1280",
+  "overlap": "192",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "torch": "2.14.0+cu130",
+  "torch_cuda": "13.0",
+  "warmup": 8,
+  "steps": [
+    {
+      "step": 1,
+      "shape": [
+        168,
+        96
+      ],
+      "seconds": 15.217071005987236,
+      "output": {
+        "n": 2,
+        "sha256": "9ffa8ce2056b9db9027647857a5483936714f9313c01a1967ed1520a8cb403ff"
+      },
+      "lr": 0.0001,
+      "weights": {
+        "n": 504,
+        "sha256": "f850451687a9603fa8f8261189dbe5bc2bd9d51aaee501dedf3ba2ec2b63890e"
+      },
+      "gradients": {
+        "n": 504,
+        "sha256": "1ebaed244e8d0d09863ccd49472e03b425330e9e1aabc09ad01fc1f7918cd513"
+      },
+      "adam": {
+        "n": 1512,
+        "sha256": "69223b84e461e7f75d9365604070930c36730f4a935fbacb01e29073cdc6b719"
+      },
+      "rng": {
+        "n": 2,
+        "sha256": "9bb1848b76fc561cda0eada3ccde79c38a5490b46ceb05230a4a2d5651f1b886"
+      },
+      "host_rng": "34fece678ffed0722925651b1883c1f849d81343ef8706f135e6eecd97954dfe",
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 8631910400,
+        "a_sent": 8631910400,
+        "a_calls": 164,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 8631910400,
+        "flash": 42,
+        "local_bytes": 3393814528,
+        "derived": 168,
+        "rows": 4112,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 3,
+        "available_MiB": 5030,
+        "page_crossings": 32,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 8858370048
+      },
+      "peak_MiB": 11130.12255859375,
+      "reserved_MiB": 12200.0
+    },
+    {
+      "step": 2,
+      "shape": [
+        128,
+        128
+      ],
+      "seconds": 6.846749927004566,
+      "output": {
+        "n": 2,
+        "sha256": "627901303761e6c45b765ada1c9eadc55a6c2f3f3dc079bcadd6390c0cf46ff5"
+      },
+      "lr": 0.0001,
+      "weights": {
+        "n": 504,
+        "sha256": "75fce30dc252d1bdf4fb897bd31c4b292beac0857663edda1d6e5c9acd164dfa"
+      },
+      "gradients": {
+        "n": 504,
+        "sha256": "234dec3ac2468c302bc2dde0f5b83f3815621eaa8bb840bc89657e061dc3aed2"
+      },
+      "adam": {
+        "n": 1512,
+        "sha256": "da82f437d5dba1304d8c669e4137e68bfef8688fe6cc1530e550c3c12543827d"
+      },
+      "rng": {
+        "n": 2,
+        "sha256": "ba34ed3e4fa13507b344b2bc518e4733fff47babe71df6d08d327a9a74f049d4"
+      },
+      "host_rng": "34fece678ffed0722925651b1883c1f849d81343ef8706f135e6eecd97954dfe",
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 8869120000,
+        "a_sent": 8869120000,
+        "a_calls": 164,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 8869120000,
+        "flash": 42,
+        "local_bytes": 3487078400,
+        "derived": 168,
+        "rows": 4225,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 3,
+        "available_MiB": 4929,
+        "page_crossings": 33,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 9126805504
+      },
+      "peak_MiB": 12375.0849609375,
+      "reserved_MiB": 12800.0
+    },
+    {
+      "step": 3,
+      "shape": [
+        128,
+        160
+      ],
+      "seconds": 7.869841075007571,
+      "output": {
+        "n": 2,
+        "sha256": "4d0dd895f06ea19cf372bc8018c180edfe8b6cac6771462ee9bc674027241b8f"
+      },
+      "lr": 0.0001,
+      "weights": {
+        "n": 504,
+        "sha256": "8f5043ed7f3586d22d293be8bdbe5dfaa4aa139fe1c50b5581cb419eca436d19"
+      },
+      "gradients": {
+        "n": 504,
+        "sha256": "b9fc8f152c3e6fca85ecaf1d1ed3f68c0b2942d3a67f6d1ac82375ec2286866c"
+      },
+      "adam": {
+        "n": 1512,
+        "sha256": "bb886dd51028b1d3d5d9ad77f3fe9ada6a81702857bdee41b95da459dd39f91f"
+      },
+      "rng": {
+        "n": 2,
+        "sha256": "8b005209c40d3c927a4c7f104c53e595587713fb6f71f598ba3435469019cd23"
+      },
+      "host_rng": "34fece678ffed0722925651b1883c1f849d81343ef8706f135e6eecd97954dfe",
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 12115238912,
+        "a_sent": 12115238912,
+        "a_calls": 205,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 12115238912,
+        "flash": 42,
+        "local_bytes": 2954936320,
+        "derived": 168,
+        "rows": 5153,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 2,
+        "available_MiB": 4880,
+        "page_crossings": 45,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du",
+          "merge"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 12348030976
+      },
+      "peak_MiB": 12375.0849609375,
+      "reserved_MiB": 12840.0
+    },
+    {
+      "step": 4,
+      "shape": [
+        128,
+        128
+      ],
+      "seconds": 6.561683678010013,
+      "output": {
+        "n": 2,
+        "sha256": "175cdb24500bb30383352fe4fd1add6f165fe26dc7d026af0b4a9617e7944fc6"
+      },
+      "lr": 0.0001,
+      "weights": {
+        "n": 504,
+        "sha256": "255716c26dd1ff65a1ea8e5da623f056091593c5c81d0ad046958014fe42b264"
+      },
+      "gradients": {
+        "n": 504,
+        "sha256": "c85edeec15d8d605bef3b4a735c494a854ab6120d679fadd2ecce99218d8d9ef"
+      },
+      "adam": {
+        "n": 1512,
+        "sha256": "bdde28150cb1bf7d5b086d8cd96aeb45f877e8ce5af80537f376102d82d05d8f"
+      },
+      "rng": {
+        "n": 2,
+        "sha256": "31a0d0f5e3dbec321495efb766bea12c6eeb1f086e102d58da60c06ed682e588"
+      },
+      "host_rng": "34fece678ffed0722925651b1883c1f849d81343ef8706f135e6eecd97954dfe",
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 8867020800,
+        "a_sent": 8867020800,
+        "a_calls": 164,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 8867020800,
+        "flash": 42,
+        "local_bytes": 3486253056,
+        "derived": 168,
+        "rows": 4224,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 3,
+        "available_MiB": 4929,
+        "page_crossings": 33,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 12348030976
+      },
+      "peak_MiB": 12375.0849609375,
+      "reserved_MiB": 12840.0
+    },
+    {
+      "step": 5,
+      "shape": [
+        128,
+        128
+      ],
+      "seconds": 4.050369432021398,
+      "output": {
+        "n": 2,
+        "sha256": "0efc981f2a5a32dace05cd9c8908add35474b7abbb7e8df1e5e587baf045a071"
+      },
+      "lr": 0.0001,
+      "weights": {
+        "n": 504,
+        "sha256": "704a24dfc2e98e10431df69a18b1f6ec4aa74cee7c3978f9f52ec9e6e4c6b06d"
+      },
+      "gradients": {
+        "n": 504,
+        "sha256": "02e30c93283436dba8e156fd5006d9d04c9cdef5904f23d31ec7e97e559413d6"
+      },
+      "adam": {
+        "n": 1512,
+        "sha256": "a78321db8452495f5e0b97e0b134f176a0054b76b457973ba3299fa50ed83e16"
+      },
+      "rng": {
+        "n": 2,
+        "sha256": "9177bade645de850c3c7e43f85337861c79d13f0094c73b42e591a61bb85ba9b"
+      },
+      "host_rng": "34fece678ffed0722925651b1883c1f849d81343ef8706f135e6eecd97954dfe",
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 8730572800,
+        "a_sent": 8730572800,
+        "a_calls": 164,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 8730572800,
+        "flash": 42,
+        "local_bytes": 3432605696,
+        "derived": 168,
+        "rows": 4159,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 3,
+        "available_MiB": 4934,
+        "page_crossings": 32,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 12348030976
+      },
+      "peak_MiB": 12375.0849609375,
+      "reserved_MiB": 12840.0
+    },
+    {
+      "step": 6,
+      "shape": [
+        128,
+        128
+      ],
+      "seconds": 4.041902238997864,
+      "output": {
+        "n": 2,
+        "sha256": "9ffe026dd61319c7ed6132206bba1a4983f26356d1c1b0a108463c03bdda71f7"
+      },
+      "lr": 0.0001,
+      "weights": {
+        "n": 504,
+        "sha256": "3ca8d9a5321a20bf29753bc106b48c8f414fecdcfd1f9e3826f1f84b32f3d77a"
+      },
+      "gradients": {
+        "n": 504,
+        "sha256": "f3564be17760aa9b73ea16a9d5e881a8eb3fe728db5cbe0c957e5e5fc0273bde"
+      },
+      "adam": {
+        "n": 1512,
+        "sha256": "bc8a068fa88d6dfba1451fa08a5644e37dd11b8c5ff22ff92fbffcf3a81b86f5"
+      },
+      "rng": {
+        "n": 2,
+        "sha256": "95c276b52d3e05d5718fa561d91604f88dad3efe3b78130e11cfb5fca4445fea"
+      },
+      "host_rng": "34fece678ffed0722925651b1883c1f849d81343ef8706f135e6eecd97954dfe",
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 8665497600,
+        "a_sent": 8665497600,
+        "a_calls": 164,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 8665497600,
+        "flash": 42,
+        "local_bytes": 3407020032,
+        "derived": 168,
+        "rows": 4128,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 3,
+        "available_MiB": 4937,
+        "page_crossings": 32,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 12348030976
+      },
+      "peak_MiB": 12375.0849609375,
+      "reserved_MiB": 12840.0
+    },
+    {
+      "step": 7,
+      "shape": [
+        112,
+        112
+      ],
+      "seconds": 5.893929585989099,
+      "output": {
+        "n": 2,
+        "sha256": "5fea9442f5a0a9df4f66bccb8e33add64e9046c813baf7e070d8ee7b9d03b828"
+      },
+      "lr": 0.0001,
+      "weights": {
+        "n": 504,
+        "sha256": "6544b4e00d074c65f95563180e1077eae28deac91d3464cae23043932664910a"
+      },
+      "gradients": {
+        "n": 504,
+        "sha256": "08081c7810d6d6a8a8f5dd3648b49021c31a861ca6ebe8727bb5dcb3f3ae610d"
+      },
+      "adam": {
+        "n": 1512,
+        "sha256": "2ba293285df1c8218c8d289de01fae8b70ae83748f508f7980acd689f5ab7478"
+      },
+      "rng": {
+        "n": 2,
+        "sha256": "03bb330e8ac51a39f4b8f51b1a01567fcc4d443f3d2defe3b4e66b94a52dfa46"
+      },
+      "host_rng": "34fece678ffed0722925651b1883c1f849d81343ef8706f135e6eecd97954dfe",
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 5033461760,
+        "a_sent": 5033461760,
+        "a_calls": 82,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 5033461760,
+        "flash": 42,
+        "local_bytes": 4193474560,
+        "derived": 168,
+        "rows": 3155,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 5,
+        "available_MiB": 4992,
+        "page_crossings": 18,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du",
+          "merge"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 12348030976
+      },
+      "peak_MiB": 12816.67578125,
+      "reserved_MiB": 13260.0
+    },
+    {
+      "step": 8,
+      "shape": [
+        48,
+        48
+      ],
+      "seconds": 4.639089281001361,
+      "output": {
+        "n": 2,
+        "sha256": "405fdb87bcf928d8b13cb169ca55bf5e7a5352f54932d18ff81ed36425c8e87e"
+      },
+      "lr": 0.0001,
+      "weights": {
+        "n": 504,
+        "sha256": "069f4713fce7fa81322446974c97bb2591bd021088cb936f622574b1bf430e51"
+      },
+      "gradients": {
+        "n": 504,
+        "sha256": "ccff82c5f52682dd53e679a83f7f86230ebcba20ce32ba0bdb2ed9ec859cf8fa"
+      },
+      "adam": {
+        "n": 1512,
+        "sha256": "69482340be9730813995d86c29d5562fa88d7be7fda6dd21e435a6e479821c83"
+      },
+      "rng": {
+        "n": 2,
+        "sha256": "3a36b055edd13ce2cbfc7123f5a59148ced2a49c5fd2272ac6255e67b16d5499"
+      },
+      "host_rng": "34fece678ffed0722925651b1883c1f849d81343ef8706f135e6eecd97954dfe",
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 0,
+        "a_sent": 0,
+        "a_calls": 0,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 0,
+        "flash": 42,
+        "local_bytes": 1731330048,
+        "derived": 168,
+        "rows": 592,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 7,
+        "available_MiB": 5133,
+        "page_crossings": 0,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du",
+          "merge",
+          "dx"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 12348030976
+      },
+      "peak_MiB": 12816.67578125,
+      "reserved_MiB": 13260.0
+    },
+    {
+      "step": 9,
+      "shape": [
+        128,
+        128
+      ],
+      "seconds": 4.0488393169944175,
+      "output": {
+        "n": 2,
+        "sha256": "dacfc7c7dd3ac8ac221f15dbf9ce2d3b0a6694991622deddc0c93d308f4bf282"
+      },
+      "lr": 0.0001,
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 8869120000,
+        "a_sent": 8869120000,
+        "a_calls": 164,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 8869120000,
+        "flash": 42,
+        "local_bytes": 3487078400,
+        "derived": 168,
+        "rows": 4225,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 3,
+        "available_MiB": 4933,
+        "page_crossings": 33,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 12348030976
+      },
+      "peak_MiB": 12816.67578125,
+      "reserved_MiB": 13260.0
+    },
+    {
+      "step": 10,
+      "shape": [
+        48,
+        48
+      ],
+      "seconds": 1.348608151980443,
+      "output": {
+        "n": 2,
+        "sha256": "d9916eac280ac32857757a17712b303345b0fa55048c2b6d76dc2d0397e930a3"
+      },
+      "lr": 0.0001,
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 0,
+        "a_sent": 0,
+        "a_calls": 0,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 0,
+        "flash": 42,
+        "local_bytes": 1731330048,
+        "derived": 168,
+        "rows": 592,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 7,
+        "available_MiB": 5130,
+        "page_crossings": 0,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du",
+          "merge",
+          "dx"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 12348030976
+      },
+      "peak_MiB": 12816.67578125,
+      "reserved_MiB": 13260.0
+    },
+    {
+      "step": 11,
+      "shape": [
+        112,
+        112
+      ],
+      "seconds": 2.9934284720220603,
+      "output": {
+        "n": 2,
+        "sha256": "97678bd00d422ad75632475bbe169656136da675ee543880debe70fdb356758b"
+      },
+      "lr": 0.0001,
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 5033461760,
+        "a_sent": 5033461760,
+        "a_calls": 82,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 5033461760,
+        "flash": 42,
+        "local_bytes": 4193474560,
+        "derived": 168,
+        "rows": 3155,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 5,
+        "available_MiB": 4995,
+        "page_crossings": 18,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du",
+          "merge"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 12348030976
+      },
+      "peak_MiB": 12816.67578125,
+      "reserved_MiB": 13260.0
+    },
+    {
+      "step": 12,
+      "shape": [
+        128,
+        128
+      ],
+      "seconds": 3.8409830830059946,
+      "output": {
+        "n": 2,
+        "sha256": "9defffe1d16593e6d6667a1ddb238d4e7c4fbab9fa7ec392b0c9234e34cb7d47"
+      },
+      "lr": 0.0001,
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 8730572800,
+        "a_sent": 8730572800,
+        "a_calls": 164,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 8730572800,
+        "flash": 42,
+        "local_bytes": 3432605696,
+        "derived": 168,
+        "rows": 4159,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 3,
+        "available_MiB": 4936,
+        "page_crossings": 32,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 12348030976
+      },
+      "peak_MiB": 12816.67578125,
+      "reserved_MiB": 13260.0
+    },
+    {
+      "step": 13,
+      "shape": [
+        128,
+        128
+      ],
+      "seconds": 3.948405033996096,
+      "output": {
+        "n": 2,
+        "sha256": "1b0e8ad47c187acf96bd9d5b77e23fd75f1035dedb18454ece8472b6864d1638"
+      },
+      "lr": 0.0001,
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 8867020800,
+        "a_sent": 8867020800,
+        "a_calls": 164,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 8867020800,
+        "flash": 42,
+        "local_bytes": 3486253056,
+        "derived": 168,
+        "rows": 4224,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 3,
+        "available_MiB": 4929,
+        "page_crossings": 33,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 12348030976
+      },
+      "peak_MiB": 12816.67578125,
+      "reserved_MiB": 13260.0
+    },
+    {
+      "step": 14,
+      "shape": [
+        168,
+        96
+      ],
+      "seconds": 3.90715291100787,
+      "output": {
+        "n": 2,
+        "sha256": "3f7a00a68b5288583fe336e66e000ea08a5dc7c3986f74193d610a12c132985a"
+      },
+      "lr": 0.0001,
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 8631910400,
+        "a_sent": 8631910400,
+        "a_calls": 164,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 8631910400,
+        "flash": 42,
+        "local_bytes": 3393814528,
+        "derived": 168,
+        "rows": 4112,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 3,
+        "available_MiB": 4936,
+        "page_crossings": 32,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 12348030976
+      },
+      "peak_MiB": 12816.67578125,
+      "reserved_MiB": 13260.0
+    },
+    {
+      "step": 15,
+      "shape": [
+        128,
+        160
+      ],
+      "seconds": 5.18097702099476,
+      "output": {
+        "n": 2,
+        "sha256": "74ebe93495aae030d54c86ee93fde2378074e3303d7b78c9724a88d1293c4052"
+      },
+      "lr": 0.0001,
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 12115238912,
+        "a_sent": 12115238912,
+        "a_calls": 205,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 12115238912,
+        "flash": 42,
+        "local_bytes": 2954936320,
+        "derived": 168,
+        "rows": 5153,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 2,
+        "available_MiB": 4881,
+        "page_crossings": 45,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du",
+          "merge"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 12348030976
+      },
+      "peak_MiB": 12816.67578125,
+      "reserved_MiB": 13260.0
+    },
+    {
+      "step": 16,
+      "shape": [
+        128,
+        128
+      ],
+      "seconds": 3.9766918510140385,
+      "output": {
+        "n": 2,
+        "sha256": "b0d8ebc2e8c44a998f006523a180810775b42b537a09cb5ea42178427083b4b9"
+      },
+      "lr": 0.0001,
+      "weights": {
+        "n": 504,
+        "sha256": "e49dd8527cce47c30140d1b50257599184eae35b872696eaecb0e9e8e664d413"
+      },
+      "gradients": {
+        "n": 504,
+        "sha256": "52e3c90e74ee087263f5321065bdf582a4e0ca119fc688e270e4d07c91eb34ea"
+      },
+      "adam": {
+        "n": 1512,
+        "sha256": "2ed8c9a3b62da897679995a19b15fc674b6e454bf013756d4fb0b2dd1ebb569d"
+      },
+      "rng": {
+        "n": 2,
+        "sha256": "1b7f65e9be1389cbe176c35808d0d6090d8b3e44734bcdf759fa191440bbdccb"
+      },
+      "host_rng": "3a8b22c3676b8ccc438c5547bd708e5cc4f0601853610ad3d404edda3483fb1a",
+      "transfer": {
+        "route": "r",
+        "packet_format": "planes",
+        "w_raw": 7247757312,
+        "w_sent": 7247757312,
+        "w_calls": 32,
+        "a_raw": 8665497600,
+        "a_sent": 8665497600,
+        "a_calls": 164,
+        "a_fallback": 0,
+        "chunk": 8388608,
+        "returned": 8665497600,
+        "flash": 42,
+        "local_bytes": 3407020032,
+        "derived": 168,
+        "rows": 4128,
+        "rank": 64,
+        "scale": 0.3828125,
+        "local": 3,
+        "available_MiB": 4937,
+        "page_crossings": 32,
+        "extra_local": 0,
+        "h2d_fifo": true,
+        "bw_reduce": false,
+        "situ_fused": true,
+        "native_ops": [
+          "dd",
+          "dp",
+          "du"
+        ],
+        "payloads": {
+          "weights": {
+            "items": 32,
+            "raw": 7247757312,
+            "stored": 7247757312,
+            "compressed": 0
+          }
+        },
+        "allocated": 12348030976
+      },
+      "peak_MiB": 12816.67578125,
+      "reserved_MiB": 13260.0
+    }
+  ],
+  "rank": 64,
+  "alpha": 24.5,
+  "optimizer": "AdamW",
+  "swap": 18,
+  "deterministic": true,
+  "seed": 42,
+  "native_backward": false,
+  "async_progress": true,
+  "blackwell": true,
+  "original": {
+    "n": 504,
+    "sha256": "d7ebc7c5af61a61333f483b3132375dfcfa5afcc3d604ae6322c3bd060a76e24"
+  },
+  "rng_initial": {
+    "n": 2,
+    "sha256": "d5a54cc5f4c8094ebab04907d6456dea2df3b5661be5800c2bd74ca96a9435ac"
+  },
+  "host_initial": "3b53540e7631a9292a8a447a216082300f96cded424443c4213f7da0cf28bfcb",
+  "py_initial_index": 579,
+  "np_initial_index": 624,
+  "first_batch_host": "34fece678ffed0722925651b1883c1f849d81343ef8706f135e6eecd97954dfe",
+  "last_progress_seconds": 0.015696034010034055,
+  "loop_seconds": 29.29960803600261,
+  "mean": 3.6624510045003262,
+  "peak_MiB": 12816.67578125,
+  "kernels": {
+    "probe_4096_native_ms": 28.425344467163086,
+    "probe_4096_portable_ms": 18.85495948791504,
+    "probe_4228_native_ms": 30.768559455871582,
+    "probe_4228_portable_ms": 19.674927711486816,
+    "dq_splits": 2,
+    "shared_optin": 101376,
+    "probe_seconds": 0.9605235460039694,
+    "dq_heads": 24,
+    "norm_3072": 144,
+    "fused_norm": 144,
+    "norm_skip": 128,
+    "checked_4112": 1,
+    "checkpoint_pass": 16,
+    "single_pass_steps": 16,
+    "residual_norm": 1344,
+    "modulation": 1344,
+    "qkv_merge": 420,
+    "chain_dx": 672,
+    "square_qkv": 2016,
+    "expanded_qkv": 0,
+    "rotary": 1344,
+    "producer_4112": 1,
+    "ds_heads_4112": 6,
+    "checks_4112": 2,
+    "selected_4112": "wide",
+    "verified_4112": 2,
+    "variable_rank": 672,
+    "square_out": 672,
+    "square_out_dx": 672,
+    "fused_ffn": 672,
+    "bw_situ": 672,
+    "ffn_paired": 672,
+    "ffn_compact": 672,
+    "packed_lut": 672,
+    "replay_inv": 2688,
+    "input_dx_checks": 7,
+    "input_dx_fused": 588,
+    "head_k": 672,
+    "split_bwd": 672,
+    "shared_bwd": 672,
+    "inline_bwd": 672,
+    "n_4112": 84,
+    "checked_4225": 1,
+    "producer_4225": 1,
+    "ds_heads_4225": 6,
+    "checks_4225": 2,
+    "selected_4225": "wide",
+    "verified_4225": 2,
+    "n_4225": 84,
+    "checked_5153": 1,
+    "producer_5153": 1,
+    "ds_heads_5153": 4,
+    "checks_5153": 2,
+    "selected_5153": "wide",
+    "verified_5153": 2,
+    "n_5153": 84,
+    "checked_4224": 1,
+    "producer_4224": 1,
+    "ds_heads_4224": 6,
+    "checks_4224": 2,
+    "selected_4224": "wide",
+    "verified_4224": 2,
+    "n_4224": 84,
+    "checked_4159": 1,
+    "producer_4159": 1,
+    "ds_heads_4159": 6,
+    "checks_4159": 2,
+    "selected_4159": "wide",
+    "verified_4159": 2,
+    "n_4159": 84,
+    "checked_4128": 1,
+    "producer_4128": 1,
+    "ds_heads_4128": 6,
+    "checks_4128": 2,
+    "selected_4128": "wide",
+    "verified_4128": 2,
+    "n_4128": 84,
+    "checked_3155": 1,
+    "producer_3155": 1,
+    "ds_heads_3155": 8,
+    "checks_3155": 2,
+    "selected_3155": "wide",
+    "verified_3155": 2,
+    "n_3155": 84,
+    "checked_592": 1,
+    "producer_592": 1,
+    "ds_heads_592": 8,
+    "checks_592": 2,
+    "selected_592": "wide",
+    "verified_592": 2,
+    "n_592": 84
+  }
+}

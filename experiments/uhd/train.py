@@ -20,7 +20,9 @@ def positive(value):
 def options(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--mode", choices=("stock", "boost"), default="boost")
-    p.add_argument("--ada-1k", action="store_true", help="Opt in to Ada mixed-1K MOSS training (see ADA.md)")
+    profiles = p.add_mutually_exclusive_group()
+    profiles.add_argument("--blackwell", action="store_true", help="Opt in to SM 12.0 MOSS training (see BLACKWELL.md)")
+    profiles.add_argument("--ada-1k", action="store_true", help="Opt in to variable-length Ada MOSS training (see ADA.md)")
     p.add_argument("--audit-warmup", type=int, help="Number of updates to exclude from --audit timing")
     p.add_argument("--native-backward", action="store_true", help="Disable custom attention backward")
     for name in ("dit", "text-encoder", "vae", "dataset", "output"):
@@ -29,6 +31,8 @@ def options(argv=None):
     p.add_argument("--epochs", type=positive, default=1, help="Total epochs, including resumed epochs")
     p.add_argument("--resume", type=Path, help="Trusted epoch-end state directory from this trainer")
     p.add_argument("--save-state", action="store_true", help="Also save optimizer and RNG state each epoch")
+    p.add_argument("--rank", type=positive, default=32, help="LoRA rank for stock or Ada/Blackwell")
+    p.add_argument("--alpha", type=float, help="Positive LoRA alpha (defaults to rank)")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument(
@@ -37,8 +41,15 @@ def options(argv=None):
         help="Measure this many updates, then exit without saving a LoRA. Default warmup is at most two updates.",
     )
     a = p.parse_args(argv)
-    if a.ada_1k and (a.mode != "boost" or a.native_backward):
-        p.error("--ada-1k requires --mode boost and custom backward")
+    a.single_pass = a.ada_1k or a.blackwell
+    if a.single_pass and (a.mode != "boost" or a.native_backward):
+        p.error("Ada and Blackwell require --mode boost and custom backward")
+    if a.alpha is None:
+        a.alpha = a.rank
+    if not 0 < a.alpha < float("inf"):
+        p.error("--alpha must be positive and finite")
+    if a.mode == "boost" and not a.single_pass and (a.rank, a.alpha) != (32, 32):
+        p.error("Variable rank and alpha require --ada-1k or --blackwell for boost")
     if a.audit_warmup is not None and (not a.audit or not 0 < a.audit_warmup < a.audit):
         p.error("--audit-warmup requires --audit with at least one warmup and one timed update")
     if not 0 < a.lr < float("inf") or a.audit and a.audit <= 0:
@@ -113,9 +124,9 @@ def command(a):
         "--network_module",
         "networks.lora_generic",
         "--network_dim",
-        "32",
+        str(a.rank),
         "--network_alpha",
-        "32",
+        str(a.alpha),
         "--network_train_unet_only",
         "--learning_rate",
         str(a.lr),
@@ -165,7 +176,7 @@ def command(a):
 
 def main():
     a = options()
-    if a.ada_1k:
+    if a.single_pass:
         from rs_moss import ada
         ada.configure(os.environ)
     control = os.getenv("MOSS_STOCK_STREAM") == "1"
@@ -200,8 +211,8 @@ def main():
 
         if not supports_boost(torch, triton):
             raise SystemExit(f"Boost requires {BOOST_REQUIREMENT}")
-        if a.ada_1k:
-            ada.check_device(torch)
+        if a.single_pass:
+            ada.check_device(torch, blackwell=a.blackwell)
         if available() < 28000 * 2**20:
             raise SystemExit("Need at least 28000 MiB available system RAM to start Boost")
     if a.audit or 'MOSS_LIMIT' in os.environ:
@@ -243,7 +254,9 @@ def main():
 
     resumed_steps = resume_position(a.resume, a.epochs)[1] if a.resume else 0
 
-    class Trainer(mt.MossImageNetworkTrainer):
+    from rs_moss.alpha_export import AlphaExportMixin
+
+    class Trainer(AlphaExportMixin, mt.MossImageNetworkTrainer):
         cycle = None
         offset_registered = False
 
@@ -288,7 +301,7 @@ def main():
                 from rs_moss.low_control import stock_stream
                 self.cycle = stack.enter_context(stock_stream(accelerator.unwrap_model(unet)))
             if fast and self.cycle is None:
-                if a.ada_1k:
+                if a.single_pass:
                     from rs_moss.ada.single_pass import activate
                 else:
                     from rs_moss.runtime import activate

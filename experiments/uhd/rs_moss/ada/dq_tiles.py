@@ -24,13 +24,16 @@ def _dq(
     n,
     h,
     nr: tl.constexpr,
-    kh: tl.constexpr,
+    kh,
     kt: tl.constexpr,
     T: tl.constexpr,
     S: tl.constexpr,
     W: tl.constexpr,
     UNIFIED: tl.constexpr,
 ):
+    lane = tl.program_id(1)
+    DS = DS + lane * nr * nr
+    h = h + lane
     row = tl.program_id(0) * 64 + tl.arange(0, 64)
     d = tl.arange(0, 128)
     total = tl.full((64, 128), 0.0, tl.float32)
@@ -71,9 +74,11 @@ def _dq(
 def run(ds, k, y, n, nr, h, splits, cfg):
     u, w, s = cfg
     t = triton.cdiv(n, 64)
-    if ds.size(0) != 1 or t < splits:
-        raise ValueError("one head and at least one tile per partition required")
-    _dq[(t,)](
+    heads = ds.size(0)
+    if not (0 <= h < h + heads <= 24 and ds.shape == (heads, nr, nr)
+            and ds.numel() < 2**31 and t >= splits > 0):
+        raise ValueError("invalid head group, scratch size or partition count")
+    _dq[(t, heads)](
         ds,
         k,
         y,

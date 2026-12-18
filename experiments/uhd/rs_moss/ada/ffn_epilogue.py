@@ -1,10 +1,11 @@
 """Experimental FFN up/gate GEMM + LoRA + SiTU, with one saved BF16 pair.
-Deterministic rank-32 mixed-1K training. No split-K or TF32.
+Deterministic variable-rank training. No split-K or TF32.
 """
 
 import torch
 import triton
 import triton.language as tl
+from .rank32 import adapter_dot
 
 
 @triton.jit
@@ -22,6 +23,8 @@ def _paired(
     BK: tl.constexpr,
     GM: tl.constexpr,
     PANEL: tl.constexpr,
+    R: tl.constexpr,
+    SCALE: tl.constexpr,
 ):
     pid = tl.program_id(0)
     # A tile contains equally many value and gate columns. Combine both
@@ -40,10 +43,9 @@ def _paired(
         w = tl.load(W + cols[:, None] * 3072 + t * BK + k[None, :])
         acc = tl.dot(x, tl.trans(w), acc)
     base = acc.to(tl.bfloat16)
-    r = tl.arange(0, 32)
-    h = tl.load(H + i[:, None] * 32 + r[None, :], i[:, None] < M, 0.0)
-    u = tl.load(U + cols[:, None] * 32 + r[None, :])
-    low = tl.dot(h, tl.trans(u)).to(tl.bfloat16)
+    low = adapter_dot(H, U, i, cols, M, 16384, True, R)
+    if SCALE != 1.0:
+        low = (low * SCALE).to(tl.bfloat16).to(tl.float32)
     pair = (base.to(tl.float32) + low.to(tl.float32)).to(tl.bfloat16)
     tl.store(PAIR + i[:, None] * 16384 + cols[None, :], pair, i[:, None] < M)
     paired_values = tl.reshape(pair, (BM, BN // (2 * PANEL), 2, PANEL))
@@ -54,20 +56,21 @@ def _paired(
     tl.store(Y + i[:, None] * 8192 + jj[None, :], vv.to(tl.float32) * gg.to(tl.float32), i[:, None] < M)
 
 
-def paired(x, w, h, u, table, cfg):
+def paired(x, w, h, u, table, cfg, *, scale=1.0):
     m = x.size(0)
     if not (
-        x.shape == (m, 3072)
+        0 < m <= 2**31 // 16384
+        and x.shape == (m, 3072)
         and w.shape == (3072, 16384)
-        and h.shape == (m, 32)
-        and u.shape == (16384, 32)
+        and h.ndim == 2 and h.size(0) == m and h.size(1) > 0
+        and u.shape == (16384, h.size(1))
         and table.shape == (2, 65536)
         and all(
             z.dtype == torch.bfloat16 and z.is_contiguous() and z.device == x.device and not z.is_neg()
             for z in (x, w.T, h, u, table)
         )
     ):
-        raise ValueError("expected contiguous BF16 MOSS-1K tensors")
+        raise ValueError("expected contiguous BF16 MOSS tensors")
     pair = x.new_empty((m, 16384))
     y = x.new_empty((m, 8192))
     bm, bn, bk, warps, stages, gm = cfg
@@ -88,7 +91,7 @@ def paired(x, w, h, u, table, cfg):
         bn,
         bk,
         gm,
-        panel,
+        panel, h.size(1), float(scale),
         num_warps=warps,
         num_stages=stages,
         enable_fp_fusion=False,

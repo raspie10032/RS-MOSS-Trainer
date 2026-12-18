@@ -49,6 +49,7 @@ class Pages:
         if self.split_replay and (self.qkv_mode != 'off' or self.proj != 'off'):
             raise ValueError('split replay is incompatible with projection retention')
         self.divide = False
+        self.flash_first = False
         self.mid_ptr = None
         self.qkv=None
         self.fuse_qk=os.getenv("MOSS_FUSE_QK","0")=="1"
@@ -176,7 +177,12 @@ class Pages:
         if self.split_replay:
             self.flush()
             cap = min(self.budget, len(self.pages)*PAGE + max(0, available()-self.guard)//PAGE*PAGE)
-            self.divide = can_split(i, self.size, cap - self.cursor)
+            room = cap - self.cursor
+            if self.flash_first:
+                # Reserve one attention slot per remaining block before
+                # spending any optional bytes on split FFN checkpoints.
+                room -= max(0, min(BLOCKS-i, self.fixed-self.row["flash"])) * self.size
+            self.divide = can_split(i, self.size, room)
         # Never close over x: autograd keeps this hook alive up to backward.
         ptr=x.data_ptr()
         with torch.autograd.graph.saved_tensors_hooks(lambda t:self.pack(i,ptr,t),self.unpack):
@@ -188,7 +194,10 @@ class Pages:
         self.flush()
         left=max(0,self.host_blocks-i-1)*self.size
         if self.split_replay:
-            left=split_flash_reserve(i,self.size)
+            if self.flash_first:
+                left += int(self.divide) * self.size
+            else:
+                left=split_flash_reserve(i,self.size)
         if (self.row['flash']>=self.fixed or self.cursor+left+self.size>self.budget
                 or self.cursor+left+self.size>len(self.pages)*PAGE+available()-self.guard):
             return False

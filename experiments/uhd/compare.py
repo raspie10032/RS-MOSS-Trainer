@@ -26,14 +26,18 @@ def encoding(d):
     return (int(tile), int(d.get("overlap", 192))) if tile else None
 
 
-def validate(d):
+def validate(d, *, variable_adapter=False):
     rows = d["steps"]
     warm = d["warmup"]
     require(0 < warm < len(rows), "Expected warmup and measured steps")
     require(
-        d["deterministic"] is True and d["rank"] == d["alpha"] == 32 and 2 <= d["swap"] <= 40,
+        d["deterministic"] is True and 2 <= d["swap"] <= 40,
         "Not the MOSS reference profile",
     )
+    require(type(d["rank"]) is int and d["rank"] > 0, "Invalid rank")
+    require(type(d["alpha"]) in (int, float) and 0 < d["alpha"] < math.inf, "Invalid alpha")
+    if not variable_adapter:
+        require(d["rank"] == d["alpha"] == 32, "Expected the 32/32 reference adapter")
     require(d["optimizer"] == "AdamW", "Expected AdamW")
     require(
         d["mean"] > 0

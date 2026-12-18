@@ -41,9 +41,27 @@ class TestAda(unittest.TestCase):
             self.assertIn("--moss_deterministic", cmd)
             self.assertNotIn("--ada-1k", cmd)
 
+    def test_variable_adapters(self):
+        for flags in [("--ada-1k",), ("--blackwell",), ("--mode", "stock")]:
+            with self.subTest(flags=flags):
+                a = options(*flags, "--rank", "37", "--alpha", "19.125")
+                self.assertEqual(a.single_pass, a.mode != "stock")
+                cmd = train.command(a)
+                self.assertEqual(cmd[cmd.index("--network_dim") + 1], "37")
+                self.assertEqual(cmd[cmd.index("--network_alpha") + 1], "19.125")
+                self.assertEqual(options(*flags, "--rank", "64").alpha, 64)
+
     def test_incompatible_flags(self):
         for flags in (
             ("--ada-1k", "--native-backward"),
+            ("--blackwell", "--native-backward"),
+            ("--mode", "stock", "--blackwell"),
+            ("--ada-1k", "--blackwell"),
+            ("--rank", "37"),
+            ("--ada-1k", "--rank", "0"),
+            ("--blackwell", "--alpha", "-1"),
+            ("--blackwell", "--alpha", "nan"),
+            ("--ada-1k", "--alpha", "inf"),
             ("--mode", "stock", "--ada-1k"),
             ("--audit-warmup", "6"),
             ("--audit", "6", "--audit-warmup", "6"),
@@ -74,12 +92,12 @@ class TestAda(unittest.TestCase):
             patch.object(ada, "__file__", str(Path(d) / "ada" / "__init__.py")),
         ):
 
-            def check(sm, version="13.0"):
+            def check(sm, version="13.0", blackwell=False):
                 ada.check_device(
                     SimpleNamespace(
                         cuda=SimpleNamespace(get_device_capability=lambda: sm),
                         version=SimpleNamespace(cuda=version),
-                    )
+                    ), blackwell=blackwell
                 )
 
             for sm, version in [((12, 0), "13.0"), ((8, 6), "13.0"), ((8, 9), "13.1")]:
@@ -92,6 +110,10 @@ class TestAda(unittest.TestCase):
                     check((8, 9))
                 (build / name).touch()
             check((8, 9))
+            check((12, 0), blackwell=True)
+            for sm, version in [((8, 9), "13.0"), ((12, 0), "13.1")]:
+                with self.assertRaisesRegex(SystemExit, "Blackwell"):
+                    check(sm, version, blackwell=True)
 
     def test_three_mixed_groups(self):
         with tempfile.TemporaryDirectory() as d:
@@ -198,3 +220,20 @@ class TestAdaComparison(unittest.TestCase):
         self.boost["steps"][-1]["gradients"]["sha256"] = "4" * 64
         with self.assertRaisesRegex(ValueError, "gradients"):
             self.compare(self.stock, self.boost)
+
+    def test_variable_pair_and_blackwell_copy_contract(self):
+        from compare_ada_lengths import compare_lengths
+        for audit in (self.stock, self.boost):
+            audit.update(swap=18, rank=37, alpha=19.125, reference_host=False, peak_MiB=100)
+        self.boost["blackwell"] = True
+        self.boost["kernels"].update(single_pass_steps=18, checked_4225=1, verified_4225=2, n_4225=756)
+        for step in self.boost["steps"]:
+            step["transfer"] = dict(local=5, route="r", rows=4225, a_sent=17, returned=17,
+                                    a_calls=82, chunk=8 * 1024**2, h2d_fifo=True)
+        self.assertEqual(compare_lengths(self.stock, self.boost)["profile"], "blackwell")
+        for key, value in [("rank", 64), ("alpha", 19.0), ("swap", 32)]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                compare_lengths(dict(self.stock, **{key: value}), self.boost)
+        self.boost["steps"][0]["transfer"]["h2d_fifo"] = False
+        with self.assertRaisesRegex(ValueError, "FIFO"):
+            compare_lengths(self.stock, self.boost)

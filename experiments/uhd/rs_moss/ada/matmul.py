@@ -18,6 +18,9 @@ def tuned(hits):
         "4046_3072_8192_0": [21, 23, 9, 1, 0],
         "4110_8192_3072_1": [6, 24, 9, 1, 0],
     }
+    # The tuned cuBLASLt IDs only apply to Ada.
+    if torch.cuda.get_device_capability() != (8, 9):
+        table = {}
     _plans = ({}, table, hits)
     try:
         yield

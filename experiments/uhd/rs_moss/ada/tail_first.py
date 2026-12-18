@@ -1,10 +1,9 @@
-"""Experimental SiTU and two LoRA reductions in one pass for the Ada mixed-1K path."""
+"""Experimental SiTU and two LoRA reductions in one pass for the Ada path."""
 
 import torch
 import triton
 import triton.language as tl
 
-from . import ROWS
 from .ffn import _bf, _unpack
 
 
@@ -17,8 +16,10 @@ def _reduce(PAIR, BASE, DH, D, H, DP, DD, DU, LUT, GATE, m, B: tl.constexpr, C: 
     du = tl.full((32, C), 0.0, tl.float32)
     dv = tl.full((32, C), 0.0, tl.float32)
     for p in range(0, tl.cdiv(m, B)):
-        # Both reference GEMMs process the trailing rows first, then rows 0..end.
-        row = tl.where(p == 0, (m // B) * B, (p - 1) * B) + tl.arange(0, B)
+        # Visit a partial tile first, if present. With no remainder the
+        # first tile is row zero and the last full tile is still required.
+        start = tl.where(p == 0, (m // B) * B, (p - 1) * B)
+        row = tl.where(m % B == 0, p * B, start) + tl.arange(0, B)
         i = row[:, None] * 16384 + col[None, :]
         j = row[:, None] * 8192 + col[None, :]
         mask = row[:, None] < m
@@ -59,7 +60,7 @@ def fused(pair, base, dh, d, h, lut, gate, cfg):
     m = pair.size(0)
     b, c, warps, stages, both = cfg
     if not (
-        m in ROWS
+        0 < m <= 2**31 // 16384
         and b in (16, 32, 64)
         and c in (16, 32, 64, 128)
         and pair.shape == (m, 16384)
@@ -77,7 +78,7 @@ def fused(pair, base, dh, d, h, lut, gate, cfg):
             for x in (pair, base, dh, d, h, lut, gate)
         )
     ):
-        raise ValueError("unqualified mixed-1K reduction order")
+        raise ValueError("invalid Ada FFN reduction inputs")
     dp = torch.empty_like(pair)
     dd = torch.empty_like(d)
     du = pair.new_empty((16384, 32)) if both else None

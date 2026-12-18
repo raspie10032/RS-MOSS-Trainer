@@ -1,9 +1,8 @@
-"""Experimental MOSS-Image Base mixed 1K training on NVIDIA Ada."""
+"""Experimental MOSS-Image Base variable-length training on NVIDIA Ada and Blackwell."""
 
 from pathlib import Path
 
-# Image patches plus the caption. The fused reductions have only been
-# qualified at these lengths (including their different partial tiles).
+# Historical six-image audit fixture only. Dispatch must not consult this list.
 ROWS = (4046, 4047, 4110, 4111)
 
 
@@ -20,18 +19,25 @@ def configure(env):
         "MOSS_QKV": "off",
         "MOSS_HOST": "0",
         "MOSS_FUSE_QK": "0",
-        "MOSS_RAM": "13312",
     }
+    # The host pool grows lazily and is shared by direct and replay updates.
+    # Only count whole pages. The check in Pages.slices keeps a system reserve.
+    ram = env.get("MOSS_RAM", "13312")
+    if not ram.isascii() or not ram.isdecimal() or int(ram) < 256:
+        raise ValueError("MOSS_RAM must allow at least one 256 MiB page")
+    settings["MOSS_RAM"] = ram
     for key, value in settings.items():
         if env.get(key, value) != value:
-            raise ValueError(f"--ada-1k requires {key}={value}")
+            raise ValueError(f"MOSS single-pass training requires {key}={value}")
     env.update(settings)
 
 
-def check_device(torch):
-    if torch.cuda.get_device_capability() != (8, 9) or torch.version.cuda != "13.0":
-        raise SystemExit("--ada-1k requires Ada SM 8.9 and the cu130 PyTorch build")
+def check_device(torch, *, blackwell=False):
+    expected = (12, 0) if blackwell else (8, 9)
+    if torch.cuda.get_device_capability() != expected or torch.version.cuda != "13.0":
+        profile = "Blackwell" if blackwell else "Ada"
+        raise SystemExit(f"{profile} requires SM {expected[0]}.{expected[1]} and the cu130 PyTorch build")
     build = Path(__file__).resolve().parents[1] / "build"
     for name in ("kv.so", "ada_dstream.so"):
         if not (build / name).is_file():
-            raise SystemExit(f"Missing {name}. Run both build commands in ADA.md.")
+            raise SystemExit(f"Missing {name}. Run both build commands in ADA.md or BLACKWELL.md.")

@@ -1,4 +1,4 @@
-"""Mixed-1K FFN: produce the LoRA residual and SiTU together.
+"""Variable-length FFN: produce the LoRA residual and SiTU together.
 On backward, materialize SiTU output for the adapter gradient while differentiating it.
 """
 
@@ -35,31 +35,72 @@ def pack_lut(table):
 
 class FFN(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, x, w1, d1, u1, w2, d2, u2, skip, gate, forward_lut, packed, input_grad):
+    def forward(ctx, x, w1, d1, u1, w2, d2, u2, skip, gate, forward_lut, packed, input_grad, plan):
+        ctx.plan = plan
         ctx.input_grad = input_grad
         a = x[0]
         h1 = a @ d1.T
-        pair, y = paired(a, w1, h1, u1, forward_lut, (128, 128, 64, 4, 2, 32))
+        if plan["pair"]:
+            pair, y = paired(a, w1, h1, u1, forward_lut, plan["pair_cfg"], scale=plan["scale"])
+        else:
+            from library.moss_training_ops import situ
+            pair = (a @ w1) + (h1 @ u1.T) * plan["scale"]
+            y = situ(*pair.chunk(2, -1))
         base = mm(y, w2)
         h2 = y @ d2.T
         htab, gtab = packed
         ctx.save_for_backward(x, w1, d1, u1, w2, d2, u2, gate, htab, h1, h2, pair, gtab)
-        return expand(base, h2, u2, True, skip, gate).unsqueeze(0)
+        return expand(base, h2, u2, True, skip, gate, fused=plan["expand"], scale=plan["scale"]).unsqueeze(0)
 
     @staticmethod
     @torch.autograd.function.once_differentiable
     def backward(ctx, grad):
         x, w1, d1, u1, w2, d2, u2, gate, lut, h1, h2, pair, gtab = ctx.saved_tensors
         g = grad[0] * gate
-        du2 = g.T @ h2
-        dh2 = g @ u2
+        scale = ctx.plan["scale"]
+        z = g if scale == 1 else g * scale
+        du2 = z.T @ h2
+        dh2 = z @ u2
         from .tail_first import fused
 
-        dg, dd2, du1 = fused(pair, mm(g, w2.T), dh2, d2, h1, lut, gtab, (32, 64, 4, 2, True))
-        dh1 = dg @ u1
+        base = mm(g, w2.T)
+        if ctx.plan.get('bw_reduce'):
+            from .bw_reduce import fused as reduce_situ
+            dg, dd2, du1 = reduce_situ(pair, base, dh2, d2, h1, lut, gtab)
+        elif ctx.plan.get('bw_situ'):
+            from .bw_situ import apply
+            dg, y = apply(pair, base, dh2, d2, lut, gtab)
+            dd2 = dh2.T @ y
+            del y
+            du1 = None
+        elif ctx.plan["dd"] and ctx.plan["dp"]:
+            cfg = (ctx.plan["tile"], 64, 4, 2, ctx.plan["du"])
+            dg, dd2, du1 = fused(pair, base, dh2, d2, h1, lut, gtab, cfg)
+        else:
+            from library.moss_training_ops import situ
+
+            # Delegate the backward to the same native SiTU path as the probe.
+            with torch.enable_grad():
+                p = pair.detach().requires_grad_()
+                y = situ(*p.chunk(2, -1))
+            dd2 = dh2.T @ y.detach()
+            dy = expand(base, dh2, d2, False, fused=ctx.plan["expand_dy"])
+            dg, = torch.autograd.grad(y, p, dy)
+            del p, y, dy
+            du1 = None
+        del base, z
+        # The base branch always consumes the unscaled gradient.
+        z = dg if scale == 1 else dg * scale
+        if du1 is None:
+            du1 = z.T @ h1
+        dh1 = z @ u1
+        del z
         dd1 = dh1.T @ x[0]
-        dx = ctx.input_grad(dg, w1.T, dh1, d1)
-        return dx.unsqueeze(0), None, dd1, du1, None, dd2, du2, grad, None, None, None, None
+        if ctx.plan["dx"]:
+            dx = ctx.input_grad(dg, w1.T, dh1, d1)
+        else:
+            dx = expand(mm(dg, w1.T), dh1, d1, False, fused=ctx.plan["expand_dx"])
+        return dx.unsqueeze(0), None, dd1, du1, None, dd2, du2, grad, None, None, None, None, None
 
 
 def bind(modulate):
@@ -70,7 +111,7 @@ def bind(modulate):
     tables = {}
     input_grad = CheckedInput()
 
-    def call(b, x, modulation, *, hits):
+    def call(b, x, modulation, *, hits, plan):
         shift, scale, gate = modulation.unbind(1)[3:]
         y, x = modulate(b.norm2, x, scale, shift, hits)
         if not (
@@ -96,11 +137,11 @@ def bind(modulate):
                 and not layer.weight.requires_grad
                 and layer.weight.dtype == y.dtype
                 and layer.weight.shape == (n, k)
-                and owner.scale == owner.multiplier == 1
+                and owner.scale == plan["scale"] and owner.multiplier == 1
                 and layer.bias is owner.dropout is owner.rank_dropout is owner.module_dropout is None
                 and owner.lora_up.bias is owner.lora_down.bias is None
-                and owner.lora_up.weight.shape == (n, 32)
-                and owner.lora_down.weight.shape == (32, k)
+                and owner.lora_up.weight.shape == (n, plan["rank"])
+                and owner.lora_down.weight.shape == (plan["rank"], k)
                 and all(
                     z.device == y.device and z.is_contiguous() and not z.is_neg()
                     for z in (layer.weight, owner.lora_down.weight, owner.lora_up.weight)
@@ -111,8 +152,14 @@ def bind(modulate):
                 [layer.weight.T, owner.lora_down.weight.bfloat16(), owner.lora_up.weight.bfloat16()]
             )
         hits["fused_ffn"] += 1
-        hits["tail_first_enabled"] += 1
-        hits["ffn_paired"] += 1
+        if plan.get("bw_reduce"):
+            hits["bw_reduce"] += 1
+        elif plan.get("bw_situ"):
+            hits["bw_situ"] += 1
+        elif plan["dd"] and plan["dp"]:
+            hits["tail_first_enabled"] += 1
+            hits["ffn_tile_" + str(plan["tile"])] += 1
+        hits["ffn_paired"] += int(plan["pair"])
         hits["ffn_compact"] += 1
         hits["packed_lut"] += 1
         if x.device not in tables:
@@ -121,6 +168,6 @@ def bind(modulate):
             lut = _table(x.device)
             tables[x.device] = (lut[:, :2].T.contiguous(), pack_lut(lut))
         input_grad.hits = hits
-        return FFN.apply(y, *params, x, gate, *tables[x.device], input_grad)
+        return FFN.apply(y, *params, x, gate, *tables[x.device], input_grad, plan)
 
     return call

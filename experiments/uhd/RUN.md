@@ -1,5 +1,7 @@
 # MOSS 4K 실험판 실행 안내
 
+[Blackwell SM 12.0](BLACKWELL.md) · [Ada SM 8.9](ADA.md) — 가변 길이 및 랭크·알파 옵션은 각 프로필의 추가 빌드와 실행 예시를 확인하세요.
+
 [측정 결과](README.md) · [저메모리 대조 실험](LOW_MEMORY.md) · [원본 sd-scripts 모델 안내](https://github.com/kohya-ss/sd-scripts/blob/v0.12.2/docs/moss_image_train_network.md)
 
 이 디렉터리는 고해상도 경로를 재현하기 위한 별도 실험판입니다. 저장소 루트의 기본 학습기와 같은 모듈 이름을 쓰므로 **아래 명령은 모두 `experiments/uhd`에서** 실행하세요. 다른 학습기의 경로를 PYTHONPATH에 넣지 마세요.

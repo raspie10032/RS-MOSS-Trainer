@@ -43,7 +43,7 @@ def main():
     parser.add_argument(
         "--archive", type=Path, help="verified local flash_attn source tarball for an offline build"
     )
-    parser.add_argument("--ada-1k", action="store_true", help="Build the additional Ada mixed-1K dS producer")
+    parser.add_argument("--ada-1k", "--blackwell", action="store_true", help="Build the shared Ada/Blackwell dS producer")
     args = parser.parse_args()
     import torch
 

@@ -1,0 +1,51 @@
+"""Fused variable-rank SiTU Jacobian with native deterministic adapter reductions."""
+import torch
+import triton
+import triton.language as tl
+from .rank32 import adapter_dot
+from .ffn import _bf, _unpack
+
+
+@triton.jit
+def _jac(P, BASE, DH, D, LUT, GATE, DP, OUT, n, B: tl.constexpr, C: tl.constexpr, R: tl.constexpr):
+    pid = tl.program_id(0)
+    row = pid // (8192 // C) * B + tl.arange(0, B)
+    col = pid % (8192 // C) * C + tl.arange(0, C)
+    i = row[:, None] * 16384 + col[None, :]
+    j = row[:, None] * 8192 + col[None, :]
+    mask = row[:, None] < n
+    delta = adapter_dot(DH, D, row, col, n, 8192, False, R)
+    h = tl.load(P + i, mask, 0.).to(tl.uint16, bitcast=True).to(tl.int32)
+    g = tl.load(P + i + 8192, mask, 0.).to(tl.uint16, bitcast=True).to(tl.int32)
+    base = tl.load(BASE + j, mask, 0.)
+    u = tl.load(LUT + h)
+    v = tl.load(GATE + g)
+    b = _unpack(u, 0)
+    c = _unpack(v, 0)
+    dy = _bf(base.to(tl.float32) + delta)
+    tl.store(OUT + j, b * c, mask)
+    db = _bf(dy * c)
+    dc = _bf(dy * b)
+    s = _unpack(v, 48)
+    ds = _bf(_bf(_bf(dc * _unpack(v, 32)) * _bf(1.0 - s)) * s)
+    dt = _bf(_bf(_bf(_bf(dc * s) * 4.0) * _unpack(v, 16)) * 0.25)
+    tl.store(DP + i, _bf(_bf(db * 25.) * _unpack(u, 16)) * 0.04, mask)
+    tl.store(DP + i + 8192, ds + dt, mask)
+
+
+def apply(pair, base, dh, d, lut, gate):
+    n = pair.size(0)
+    if not (0 < n <= 2**31 // 16384 and pair.shape == (n,16384)
+            and base.shape == (n,8192) and dh.ndim == 2 and dh.size(0) == n
+            and dh.size(1) > 0 and d.shape == (dh.size(1),8192)
+            and pair.is_cuda and all(t.dtype == torch.bfloat16 for t in (pair,base,dh,d))
+            and lut.dtype == torch.int32 and gate.dtype == torch.int64
+            and lut.shape == gate.shape == (65536,1)
+            and all(t.device == pair.device and t.is_contiguous() and not t.is_neg()
+                    for t in (pair,base,dh,d,lut,gate))):
+        raise ValueError("unexpected MOSS SiTU tensors")
+    dp = torch.empty_like(pair)
+    y = torch.empty_like(base)
+    _jac[(triton.cdiv(n,32)*128,)](pair, base, dh, d, lut, gate, dp, y, n, 32, 64, dh.size(1),
+                                   num_warps=4, enable_fp_fusion=False)
+    return dp, y

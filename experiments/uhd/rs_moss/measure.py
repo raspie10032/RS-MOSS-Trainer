@@ -75,11 +75,11 @@ def audit(trainer, args, config):
     # count drains at the measured boundaries, outside the state-hash work.
     pool = None
     pending = None
-    if config.ada_1k:
+    if config.single_pass:
         from concurrent.futures import ThreadPoolExecutor
         pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="progress")
         report["async_progress"] = True
-        report["ada_1k"] = True
+        report["blackwell" if config.blackwell else "ada_1k"] = True
 
     class Measure(trainer):
         def on_step_start(

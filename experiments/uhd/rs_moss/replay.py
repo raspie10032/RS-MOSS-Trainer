@@ -23,6 +23,10 @@ def split_tail(layer, original, x, residual_pair=None):
     delta = owner.lora_up(owner.lora_down(x))
     if delta.dtype != torch.bfloat16:
         raise ValueError("BF16 LoRA required")
+    if owner.multiplier != 1:
+        delta = delta * owner.multiplier
+    if owner.scale != 1:
+        delta = delta * owner.scale
     # The only remaining backward input of the base linear is its fixed weight.
     # With early stop, replay ends before the actual matrix multiplication.
     base = owner.org_forward(x)
@@ -100,10 +104,10 @@ def run(model, factory):
                     and not layer._forward_pre_hooks and layer.bias is None):
                 raise ValueError("unsupported FFN output projection")
             owner = layer.forward.args[1].__self__
-            if not (type(owner) is LoRAModule and owner.scale == owner.multiplier == 1
+            if not (type(owner) is LoRAModule and owner.multiplier == 1 and 0 < owner.scale < float("inf")
                     and owner.dropout is owner.module_dropout is owner.rank_dropout is None
-                    and owner.lora_down.out_features == 32):
-                raise ValueError("requires rank=alpha=32, multiplier=1, no dropout")
+                    and owner.lora_down.out_features == owner.lora_up.in_features > 0):
+                raise ValueError("requires positive rank and scale, multiplier=1, no dropout")
             adapter._override(stack, layer, split_tail)
             layer.forward.rs_epilogue = True
             adapter._override(stack, block, partial(cached, i, hits, store))

@@ -1,0 +1,660 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4070 Ti SUPER",
+  "torch": "2.14.0+cu130",
+  "date": "2026-12-17",
+  "mode": "BF16, batch 1, rank=alpha=32, seed 42, raw transfer, AdamW, deterministic",
+  "allocator_limit_MiB": 13600,
+  "timing": "Loop mean in seconds per update after warmup. Excludes cache preparation, loading and final save. First occurrence of a length may be in the measured interval. The 4K reference offloads block inputs. Repeated comparisons share reference runs.",
+  "totals_across_pairs": {
+    "distinct_lengths": 38,
+    "loss_and_norm": 102,
+    "state_samples": 51,
+    "split_bwd": 4284,
+    "single_pass": 86,
+    "checkpoint": 16
+  },
+  "pairs": [
+    {
+      "dataset": "mix1k",
+      "reference_host": false,
+      "reference_s": 3.117208016334189,
+      "ada_s": 0.9500934072493692,
+      "ratio": 3.280949002013253,
+      "lengths": [
+        4046,
+        4047,
+        4110,
+        4111
+      ],
+      "swapped_blocks": [
+        32,
+        18
+      ],
+      "warmup": 6,
+      "loss_and_norm": 18,
+      "state_samples": 7,
+      "host_initial_equal": false,
+      "single_pass": 18,
+      "checkpoint": 0,
+      "split_bwd": 756,
+      "peak_MiB": [
+        6287.8505859375,
+        13122.85498046875
+      ],
+      "audits": [
+        "mix_ref",
+        "verified_mix"
+      ],
+      "audit_sha256": [
+        "52dcf8c2540159362c3ef8991dba71ea9464ba2c18c023af3fc21ee048a60c83",
+        "7df53a5fa69dff3d232caa65a1f6cf11ef98fe68f95a6a6f17aabab6dc31e5e5"
+      ],
+      "ada_pinned_limit_MiB": 13312,
+      "ada_peak_pinned_activation_MiB": 6400,
+      "ada_warmup_update_s": [
+        1.742617723008152,
+        0.9979682720004348,
+        1.0049928310036194,
+        0.9953736469906289,
+        0.9330946870031767,
+        0.9354136289912276
+      ],
+      "ada_measured_rows": [
+        4047,
+        4046,
+        4047,
+        4047,
+        4110,
+        4111,
+        4047,
+        4046,
+        4111,
+        4110,
+        4047,
+        4047
+      ],
+      "ada_individually_delegated": {
+        "4111": [
+          "dx"
+        ],
+        "4110": [
+          "dx"
+        ]
+      },
+      "ada_retained_attention_counts": [
+        42
+      ]
+    },
+    {
+      "dataset": "lengths",
+      "reference_host": false,
+      "reference_s": 2.9045663064371183,
+      "ada_s": 0.9264568459375369,
+      "ratio": 3.1351339451734686,
+      "lengths": [
+        592,
+        3155,
+        4112,
+        4128,
+        4159,
+        4224,
+        4225,
+        5153
+      ],
+      "swapped_blocks": [
+        32,
+        18
+      ],
+      "warmup": 8,
+      "loss_and_norm": 24,
+      "state_samples": 9,
+      "host_initial_equal": false,
+      "single_pass": 24,
+      "checkpoint": 0,
+      "split_bwd": 1008,
+      "peak_MiB": [
+        6834.82177734375,
+        13210.88330078125
+      ],
+      "audits": [
+        "lengths_stock",
+        "verified_lengths"
+      ],
+      "audit_sha256": [
+        "3df69026f7c721ec11882efdbc2ee011383454def38d284e423624184d8062c4",
+        "7ef30c5f7e00c083c7dff21720738d82998528e346964718022c61e7f4b3501c"
+      ],
+      "ada_pinned_limit_MiB": 13312,
+      "ada_peak_pinned_activation_MiB": 10496,
+      "ada_warmup_update_s": [
+        2.0352902290032944,
+        0.3379833289945964,
+        1.5898660079983529,
+        0.7836823429970536,
+        1.0025227470032405,
+        1.0337205519899726,
+        1.0292630980111426,
+        1.555704162994516
+      ],
+      "ada_measured_rows": [
+        4112,
+        4159,
+        4128,
+        592,
+        4225,
+        5153,
+        4224,
+        3155,
+        5153,
+        4112,
+        4159,
+        4225,
+        4128,
+        3155,
+        592,
+        4224
+      ],
+      "ada_individually_delegated": {
+        "4225": [
+          "square",
+          "dx"
+        ],
+        "592": [
+          "merge",
+          "dd",
+          "du"
+        ],
+        "3155": [
+          "dx"
+        ],
+        "4112": [
+          "dx"
+        ],
+        "5153": [
+          "square"
+        ]
+      },
+      "ada_retained_attention_counts": [
+        42
+      ]
+    },
+    {
+      "dataset": "boundary",
+      "reference_host": false,
+      "reference_s": 3.1138233729992257,
+      "ada_s": 0.9511089294998479,
+      "ratio": 3.2738872240813333,
+      "lengths": [
+        4095,
+        4096,
+        4097
+      ],
+      "swapped_blocks": [
+        32,
+        18
+      ],
+      "warmup": 3,
+      "loss_and_norm": 9,
+      "state_samples": 4,
+      "host_initial_equal": false,
+      "single_pass": 9,
+      "checkpoint": 0,
+      "split_bwd": 378,
+      "peak_MiB": [
+        6282.22216796875,
+        13119.90869140625
+      ],
+      "audits": [
+        "boundary_ref",
+        "verified_boundary"
+      ],
+      "audit_sha256": [
+        "c171c21e3ee64d4158908e265fc2bf5e9d1158ace945f5cc7366c6b4fbb8073e",
+        "5acfe1eb1f84199bc07cd953e8324b4500d1ca102f31e618a08982f7f6078fad"
+      ],
+      "ada_pinned_limit_MiB": 13312,
+      "ada_peak_pinned_activation_MiB": 6400,
+      "ada_warmup_update_s": [
+        1.7552292170003057,
+        0.9935577680007555,
+        1.0061892419907963
+      ],
+      "ada_measured_rows": [
+        4095,
+        4097,
+        4096,
+        4096,
+        4095,
+        4097
+      ],
+      "ada_individually_delegated": {
+        "4097": [
+          "dx"
+        ]
+      },
+      "ada_retained_attention_counts": [
+        42
+      ]
+    },
+    {
+      "dataset": "captions",
+      "reference_host": false,
+      "reference_s": 3.7786484393000137,
+      "ada_s": 1.1711460915001226,
+      "ratio": 3.2264535284918536,
+      "lengths": [
+        4112,
+        4129,
+        4160,
+        4161,
+        4223,
+        4351,
+        4609,
+        5120,
+        5632,
+        6144
+      ],
+      "swapped_blocks": [
+        32,
+        18
+      ],
+      "warmup": 10,
+      "loss_and_norm": 20,
+      "state_samples": 11,
+      "host_initial_equal": false,
+      "single_pass": 20,
+      "checkpoint": 0,
+      "split_bwd": 840,
+      "peak_MiB": [
+        7423.30859375,
+        13194.12744140625
+      ],
+      "audits": [
+        "caps_stock",
+        "verified_caps"
+      ],
+      "audit_sha256": [
+        "06be72241a93ab10681cecc658325b2e92811ea95364a1d616f36bdd295c5f89",
+        "1b211a596b5f8b7c8e75981436039b64d0f861a545b8a609ea4e4afaa73d0533"
+      ],
+      "ada_pinned_limit_MiB": 13312,
+      "ada_peak_pinned_activation_MiB": 13312,
+      "ada_warmup_update_s": [
+        2.2248007349990075,
+        1.0191823990026023,
+        2.204014290997293,
+        1.5444044320029207,
+        1.0365793100063456,
+        1.013509034004528,
+        1.0432823860028293,
+        1.4089401860110229,
+        1.1510699409991503,
+        1.0286757819994818
+      ],
+      "ada_measured_rows": [
+        4112,
+        4223,
+        5120,
+        6144,
+        5632,
+        4129,
+        4160,
+        4351,
+        4161,
+        4609
+      ],
+      "ada_individually_delegated": {
+        "4112": [
+          "dx"
+        ],
+        "5120": [
+          "square",
+          "dx"
+        ],
+        "4351": [
+          "square",
+          "dx"
+        ]
+      },
+      "ada_retained_attention_counts": [
+        42
+      ]
+    },
+    {
+      "dataset": "context",
+      "reference_host": false,
+      "reference_s": 6.4334904142488085,
+      "ada_s": 2.8485669297442655,
+      "ratio": 2.258500703308518,
+      "lengths": [
+        6145,
+        6655,
+        6656,
+        8192
+      ],
+      "swapped_blocks": [
+        32,
+        18
+      ],
+      "warmup": 4,
+      "loss_and_norm": 8,
+      "state_samples": 5,
+      "host_initial_equal": false,
+      "single_pass": 2,
+      "checkpoint": 6,
+      "split_bwd": 336,
+      "peak_MiB": [
+        8567.1484375,
+        12104.6943359375
+      ],
+      "audits": [
+        "context_stock",
+        "verified_default"
+      ],
+      "audit_sha256": [
+        "fdba763665279da59bdee7cecd9178ba3948d19b611d48749c3889d66d9e8287",
+        "3309d7d7040ec5b27941ab50e5e3547499fa66c724856fcd320c55996a3e64e7"
+      ],
+      "ada_pinned_limit_MiB": 13312,
+      "ada_peak_pinned_activation_MiB": 13312,
+      "ada_warmup_update_s": [
+        3.223541323997779,
+        3.8108449849969475,
+        3.02703962000669,
+        2.306339813003433
+      ],
+      "ada_measured_rows": [
+        6656,
+        6655,
+        8192,
+        6145
+      ],
+      "ada_individually_delegated": {
+        "6145": [
+          "dx"
+        ]
+      },
+      "ada_retained_attention_counts": [
+        42
+      ]
+    },
+    {
+      "dataset": "context",
+      "reference_host": false,
+      "reference_s": 6.4334904142488085,
+      "ada_s": 2.1711326540025766,
+      "ratio": 2.963195455785897,
+      "lengths": [
+        6145,
+        6655,
+        6656,
+        8192
+      ],
+      "swapped_blocks": [
+        32,
+        18
+      ],
+      "warmup": 4,
+      "loss_and_norm": 8,
+      "state_samples": 5,
+      "host_initial_equal": false,
+      "single_pass": 8,
+      "checkpoint": 0,
+      "split_bwd": 336,
+      "peak_MiB": [
+        8567.1484375,
+        12164.099609375
+      ],
+      "audits": [
+        "context_stock",
+        "verified_context"
+      ],
+      "audit_sha256": [
+        "fdba763665279da59bdee7cecd9178ba3948d19b611d48749c3889d66d9e8287",
+        "adab677058dee7176c4201b1d1280623520f95ba45061bde3c1df3710d110694"
+      ],
+      "ada_pinned_limit_MiB": 20480,
+      "ada_peak_pinned_activation_MiB": 20480,
+      "ada_warmup_update_s": [
+        4.362477896007476,
+        4.017125393991591,
+        2.1711197289987467,
+        1.8712780630012276
+      ],
+      "ada_measured_rows": [
+        6656,
+        6655,
+        8192,
+        6145
+      ],
+      "ada_individually_delegated": {
+        "8192": [
+          "du",
+          "dx"
+        ],
+        "6145": [
+          "dx"
+        ]
+      },
+      "ada_retained_attention_counts": [
+        42
+      ]
+    },
+    {
+      "dataset": "transitions",
+      "reference_host": false,
+      "reference_s": 1.8127404376670408,
+      "ada_s": 0.6951406066655181,
+      "ratio": 2.6077320477111474,
+      "lengths": [
+        32,
+        128,
+        4127,
+        5152,
+        6464,
+        9232
+      ],
+      "swapped_blocks": [
+        32,
+        18
+      ],
+      "warmup": 3,
+      "loss_and_norm": 6,
+      "state_samples": 4,
+      "host_initial_equal": false,
+      "single_pass": 5,
+      "checkpoint": 1,
+      "split_bwd": 252,
+      "peak_MiB": [
+        8972.982421875,
+        13164.32275390625
+      ],
+      "audits": [
+        "trans_stock",
+        "verified_trans"
+      ],
+      "audit_sha256": [
+        "c8cf005a9fe7ee8cd0e5614204cd1f12c0d58a4448ab79225d1e3c219f947664",
+        "fb4fa98bb78b8ea2f25ce55ab2001c9eeb7cb9eee9e2e1413fdd7b9ace31eb32"
+      ],
+      "ada_pinned_limit_MiB": 13312,
+      "ada_peak_pinned_activation_MiB": 13312,
+      "ada_warmup_update_s": [
+        3.7304507180087967,
+        1.02870060299756,
+        4.6495383369911
+      ],
+      "ada_measured_rows": [
+        128,
+        32,
+        5152
+      ],
+      "ada_individually_delegated": {
+        "6464": [
+          "dx"
+        ],
+        "128": [
+          "merge"
+        ],
+        "32": [
+          "merge",
+          "dx"
+        ],
+        "5152": [
+          "square"
+        ]
+      },
+      "ada_retained_attention_counts": [
+        42
+      ]
+    },
+    {
+      "dataset": "square_tiled",
+      "reference_host": false,
+      "reference_s": 22.4210701435004,
+      "ada_s": 9.382935499495943,
+      "ratio": 2.3895581659604157,
+      "lengths": [
+        16398,
+        16399
+      ],
+      "swapped_blocks": [
+        32,
+        18
+      ],
+      "warmup": 1,
+      "loss_and_norm": 3,
+      "state_samples": 2,
+      "host_initial_equal": false,
+      "single_pass": 0,
+      "checkpoint": 3,
+      "split_bwd": 126,
+      "peak_MiB": [
+        12730.8310546875,
+        9376.27001953125
+      ],
+      "audits": [
+        "lens_bigr",
+        "verified_2k"
+      ],
+      "audit_sha256": [
+        "822efcd429ccdc2d2c7e88b01698de4bd347073dea2a03ea67d41ac86a1a180a",
+        "ba1893196c791bdc4d1626069914f5734f5e6468163ef715c850fb94bab77813"
+      ],
+      "ada_pinned_limit_MiB": 13312,
+      "ada_peak_pinned_activation_MiB": 12288,
+      "ada_warmup_update_s": [
+        9.68499559200427
+      ],
+      "ada_measured_rows": [
+        16398,
+        16399
+      ],
+      "ada_individually_delegated": {},
+      "ada_retained_attention_counts": [
+        42
+      ]
+    },
+    {
+      "dataset": "uhd_tiled",
+      "reference_host": true,
+      "reference_s": 70.76589900899853,
+      "ada_s": 28.125691551998898,
+      "ratio": 2.5160589874978267,
+      "lengths": [
+        32414,
+        32415
+      ],
+      "swapped_blocks": [
+        40,
+        18
+      ],
+      "warmup": 1,
+      "loss_and_norm": 3,
+      "state_samples": 2,
+      "host_initial_equal": false,
+      "single_pass": 0,
+      "checkpoint": 3,
+      "split_bwd": 126,
+      "peak_MiB": [
+        11890.0703125,
+        12913.0830078125
+      ],
+      "audits": [
+        "lens_4k_ref",
+        "verified_4k"
+      ],
+      "audit_sha256": [
+        "e6cbc8ba641fb4ddac95d266635c74c090ee79cb1cd1c033ca1696c935788f57",
+        "fa555b2b5c641ed5e8d5d145bfe4a0f6c411373916141679ef4d8d577f982ebc"
+      ],
+      "ada_pinned_limit_MiB": 20480,
+      "ada_peak_pinned_activation_MiB": 20480,
+      "ada_warmup_update_s": [
+        28.497201504011173
+      ],
+      "ada_measured_rows": [
+        32414,
+        32415
+      ],
+      "ada_individually_delegated": {},
+      "ada_retained_attention_counts": [
+        42
+      ]
+    },
+    {
+      "dataset": "uhd_tiled",
+      "reference_host": true,
+      "reference_s": 70.76589900899853,
+      "ada_s": 29.501902629999677,
+      "ratio": 2.3986893284990582,
+      "lengths": [
+        32414,
+        32415
+      ],
+      "swapped_blocks": [
+        40,
+        18
+      ],
+      "warmup": 1,
+      "loss_and_norm": 3,
+      "state_samples": 2,
+      "host_initial_equal": false,
+      "single_pass": 0,
+      "checkpoint": 3,
+      "split_bwd": 126,
+      "peak_MiB": [
+        11890.0703125,
+        13000.07421875
+      ],
+      "audits": [
+        "lens_4k_ref",
+        "verified_4k_default"
+      ],
+      "audit_sha256": [
+        "e6cbc8ba641fb4ddac95d266635c74c090ee79cb1cd1c033ca1696c935788f57",
+        "543b62bc40e93afdeaa43c747fcbe71769c4901def8c9ee6fcba1caaff3c3d97"
+      ],
+      "ada_pinned_limit_MiB": 13312,
+      "ada_peak_pinned_activation_MiB": 13312,
+      "ada_warmup_update_s": [
+        29.3771472619992
+      ],
+      "ada_measured_rows": [
+        32414,
+        32415
+      ],
+      "ada_individually_delegated": {},
+      "ada_retained_attention_counts": [
+        28
+      ]
+    }
+  ],
+  "custom_save_vs_stock": {
+    "epochs": 1,
+    "steps": 6,
+    "dataset": "transitions",
+    "identical_tensors": 756,
+    "sha256": "7ab2d09f4f1d9609e9d7ad48ae9df46a20e79cf340b83e96de5368e9184dcbd2"
+  }
+}

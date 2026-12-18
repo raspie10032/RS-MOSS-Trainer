@@ -1,5 +1,7 @@
 # MOSS-Image Base 고해상도 LoRA 실험 · 2026-12-16 – 17
 
+[Blackwell SM 12.0](BLACKWELL.md) · [Ada SM 8.9](ADA.md) — 가변 길이 및 랭크·알파 옵션은 각 프로필의 추가 빌드와 실행 예시를 확인하세요.
+
 16GB 카드 두 장에서 각각 단독으로 UHD 학습을 실행했다. 고정 토큰 상한을 없애고 매 순전파에서 실제 텐서 크기와 남은 메모리를 확인한다. 실험 코드는 이 디렉터리에만 있다.
 
 [실행 안내](RUN.md) · [4K 보고서 PDF](report/MOSS-4K-LoRA.pdf) · [22건 CSV](report/measurements.csv) · [알고리즘 그림](report/MOSS-4K-algorithm.png)

@@ -28,7 +28,7 @@ def _mod(X, W, INV, S, B, Y, BLOCK: tl.constexpr):
 
 
 @triton.jit
-def _rot(X, W, INV, R, Y, H: tl.constexpr, N: tl.constexpr = 0):
+def _rot(X, W, INV, R, Y, H: tl.constexpr, N=None):
     row = tl.program_id(0) * H + tl.arange(0, H)
     c = tl.arange(0, 64)
     pos = row[:, None] * 128 + c[None, :]
@@ -40,7 +40,7 @@ def _rot(X, W, INV, R, Y, H: tl.constexpr, N: tl.constexpr = 0):
     h = _bf(_bf(b * r[:, None]) * tl.load(W + c + 64)[None, :].to(tl.float32))
     sn = tl.load(R + ro).to(tl.float32)
     cs = tl.load(R + ro + 64).to(tl.float32)
-    if N:
+    if N is not None:
         pos = ((row % 24) * N + row // 24)[:, None] * 128 + c[None, :]
     tl.store(Y + pos, _bf(l * cs) + _bf((-h) * sn))
     tl.store(Y + pos + 64, _bf(h * cs) + _bf(l * sn))

@@ -6,11 +6,18 @@ MOSS-Image Base용 LoRA 학습기입니다. [sd-scripts 순정](https://github.c
 
 ![순전파 중간값을 보관해 역전파에서 재사용하는 과정](docs/replay.png)
 
-## Ada 전용 혼합 1K 실험판
+## Blackwell · Ada 가변 길이 LoRA 실험판
 
-[실행 방법과 검증 범위](experiments/uhd/ADA.md) · [학습 커널](experiments/uhd/rs_moss/ada)
+[Blackwell 실행 및 검증](experiments/uhd/BLACKWELL.md) · [Ada 실행 및 검증](experiments/uhd/ADA.md) · [공통 코드](experiments/uhd/rs_moss/ada)
 
-RTX 4070 Ti SUPER에서 혼합 1K 학습 시간이 평균 3.141초에서 0.951초로 줄었습니다. 최대 할당량은 6,288 MiB에서 13,123 MiB로 늘었습니다. `--ada-1k`는 실측한 네 가지 입력 길이만 지원합니다.
+`experiments/uhd`에서 프로필을 선택하세요. 두 옵션 모두 가변 입력 길이와 `--rank`, `--alpha`를 지원합니다. 각 길이에서 전용 연산을 검사하고 현재 메모리에 맞춰 중간값을 보관하거나 재계산합니다.
+
+| GPU / 옵션 | 혼합 1K 순정 → 부스트 (초/스텝) | 처리량 | 스왑 블록 | 측정 버전 |
+|---|---:|---:|---:|---|
+| RTX 5060 Ti 16GB · `--blackwell` | 7.199 → 3.569 | **2.02배** | 18 → 18 | 공개용 코드 |
+| RTX 4070 Ti SUPER · `--ada-1k` | 3.141 → 0.951 | **3.30배** | 32 → 18 | 앞서 측정한 Ada 1K 실험판 |
+
+각 행은 같은 GPU에서 BF16, 배치 1, 랭크/알파 32/32로 예열 6스텝 후 12스텝을 비교한 결과입니다. 두 카드의 스왑 조건과 측정 시점이 다릅니다. 다른 랭크와 입력에서의 시간은 각 가이드를 확인하세요.
 
 ## 4K LoRA 실험판
 

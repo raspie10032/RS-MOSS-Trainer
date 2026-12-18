@@ -1,4 +1,4 @@
-"""Run-local read cache for immutable, already-validated mixed-1K npz files."""
+"""Run-local read cache for immutable, already-validated MOSS npz files."""
 
 import copy
 from functools import lru_cache

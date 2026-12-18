@@ -1,12 +1,11 @@
-"""Fused BF16 projection, rank-32 adapter and optional gated skip.
-Use only on the tested 1K audit path. No change to the reduction sequence.
+"""Fused BF16 projection, variable-rank adapter and optional gated skip.
+Qualified per input length before the first training block.
 """
 
 import torch
 import triton
 import triton.language as tl
-
-from . import ROWS
+from .rank32 import adapter_dot
 
 
 @triton.jit
@@ -25,6 +24,8 @@ def _proj(
     BN: tl.constexpr,
     BK: tl.constexpr,
     GM: tl.constexpr,
+    R: tl.constexpr,
+    SCALE: tl.constexpr,
 ):
     pid = tl.program_id(0)
     t = pid // (3072 // BN * GM)
@@ -34,7 +35,6 @@ def _proj(
         return
     i = mi * BM + tl.arange(0, BM)
     j = nj * BN + tl.arange(0, BN)
-    r = tl.arange(0, 32)
     acc = tl.full((BM, BN), 0.0, tl.float32)
     for p in range(K // BK):
         k = p * BK + tl.arange(0, BK)
@@ -44,14 +44,11 @@ def _proj(
         else:
             b = tl.load(W + k[:, None] * 3072 + j[None, :])
         acc = tl.dot(a, b, acc)
-    h = tl.load(H + i[:, None] * 32 + r[None, :], i[:, None] < M, 0.0)
-    if TRANS:
-        u = tl.trans(tl.load(U + j[:, None] * 32 + r[None, :]))
-    else:
-        u = tl.load(U + r[:, None] * 3072 + j[None, :])
+    low = adapter_dot(H, U, i, j, M, 3072, TRANS, R)
+    if TRANS and SCALE != 1.0:
+        low = (low * SCALE).to(tl.bfloat16).to(tl.float32)
     xy = i[:, None] * 3072 + j[None, :]
     base = acc.to(tl.bfloat16).to(tl.float32)
-    low = tl.dot(h, u).to(tl.bfloat16).to(tl.float32)
     if S is not None and G is None:
         # In backward the previous V or V+K result is live in Y.
         # Round the LoRA contribution first, before adding this base.
@@ -66,13 +63,14 @@ def _proj(
     tl.store(Y + xy, val, i[:, None] < M)
 
 
-def project(a, w, h, u, trans, skip, gate, cfg):
+def project(a, w, h, u, trans, skip, gate, cfg, *, scale=1.0):
     m, k = a.shape
+    rank = h.size(1)
     chain = not trans and skip is not None and gate is None
     if not (
         w.shape == (k, 3072)
-        and h.shape == (m, 32)
-        and (u.shape == (3072, 32) if trans else u.shape == (32, 3072))
+        and rank > 0 and h.shape == (m, rank)
+        and (u.shape == (3072, rank) if trans else u.shape == (rank, 3072))
         and k in (3072, 8192, 16384)
         and (
             (skip is gate is None)
@@ -112,7 +110,7 @@ def project(a, w, h, u, trans, skip, gate, cfg):
         bm,
         bn,
         bk,
-        gm,
+        gm, rank, float(scale),
         num_warps=nw,
         num_stages=ns,
         enable_fp_fusion=False,
@@ -120,12 +118,23 @@ def project(a, w, h, u, trans, skip, gate, cfg):
     return y
 
 
-def square(a, w, h, u, trans, skip=None, gate=None):
-    if a.size(1) != 3072 or a.size(0) not in ROWS:
-        raise ValueError("expected a qualified MOSS mixed-1K square projection")
-    cfg = (
-        ((128, 128, 64, 4, 2, 32) if a.size(0) <= 4096 else (128, 128, 32, 4, 4, 32))
-        if trans
-        else (128, 256, 32, 8, 3, 4)
-    )
-    return project(a, w, h, u, trans, skip, gate, cfg)
+def square_config(a, trans, *, chain=False, rank=32):
+    if torch.cuda.get_device_capability(a.device) == (12, 0):
+        return (128, 64, 64, 4, 3, 1)
+    if chain:
+        # Two simultaneous BF16 additions need room for the prior V/K sum.
+        # The 128x256 tile spills heavily with multiple rank fragments.
+        if rank > 32:
+            return (64, 128, 64, 4, 3, 8)
+        return (128, 256, 32, 8, 3, 1)
+    if trans:
+        if 32 < rank <= 64:
+            return (64, 128, 64, 4, 3, 8)
+        return (128, 128, 64, 4, 2, 32) if a.size(0) <= 4096 else (128, 128, 32, 4, 4, 32)
+    return (128, 256, 32, 8, 3, 4)
+
+
+def square(a, w, h, u, trans, skip=None, gate=None, *, scale=1.0):
+    if a.size(1) != 3072 or not 0 < a.size(0) <= 2**31 // 3072:
+        raise ValueError("invalid MOSS square projection")
+    return project(a, w, h, u, trans, skip, gate, square_config(a, trans, rank=h.size(1)), scale=scale)

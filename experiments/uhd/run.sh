@@ -4,7 +4,7 @@ umask 077
 cd "$(dirname "$0")"
 mkdir -p logs results
 gpu=$1; size=$2; opt=$3; swaps=$4; label=$5; shift 5
-[[ "$gpu" =~ ^[01]$ && "$size" =~ ^(square|uhd|square_tiled|uhd_tiled|mixed|mix1k|small)$ && "$label" =~ ^[a-z0-9_]+$ && "$swaps" =~ ^[0-9]+$ ]]
+[[ "$gpu" =~ ^[01]$ && "$size" =~ ^(square|uhd|square_tiled|uhd_tiled|mixed|mix1k|lengths|transitions|captions|context|boundary|custom|small)$ && "$label" =~ ^[a-z0-9_]+$ && "$swaps" =~ ^[0-9]+$ ]]
 exec 9<run.sh
 flock -w 1500 9 || exit 2
 export CUDA_VISIBLE_DEVICES=$(nvidia-smi -i "$gpu" --query-gpu=uuid --format=csv,noheader)
@@ -18,6 +18,14 @@ M="${MOSS_MODELS:-$PWD/models}"
 export MOSS_RUNS="${MOSS_RUNS:-$PWD/runs}"
 D="$MOSS_RUNS"
 [[ ! -e "results/$label.json" && ! -e "logs/$label.log" && ! -e "$D/$label" ]]
+if [[ "$size" == custom ]]; then
+    [[ -f "$D/custom.toml" ]] || { echo "Supply $D/custom.toml with absolute image_dir paths" >&2; exit 2; }
+    export MOSS_TILE=1280 MOSS_OVERLAP=192 MOSS_LIGHT_VAE=1
+fi
+if [[ "$size" =~ ^(lengths|transitions|captions|context|boundary)$ ]]; then
+    if [[ ! -f "$D/$size.toml" ]]; then "$P" prepare_ada_lengths.py "$size"; fi
+    export MOSS_TILE=1280 MOSS_OVERLAP=192 MOSS_LIGHT_VAE=1
+fi
 if [[ "$size" == mix1k ]]; then
     if [[ ! -f "$D/mix1k.toml" ]]; then "$P" -m rs_moss.ada.dataset; fi
 elif [[ ! -d "$D" ]]; then
@@ -65,6 +73,18 @@ if [[ "${MOSS_DEVICE_STATS:-0}" == 1 ]]; then
     monitor=$!
     trap 'kill "$monitor" 2>/dev/null || true; wait "$monitor" 2>/dev/null || true' EXIT
 fi
-timeout -k 25 1700 "$P" -Bu train.py --mode "$opt" --dit "$M/diffusion_models/moss_image_base_bf16.safetensors" --vae "$M/vae/flux2-vae.safetensors" --text-encoder "$M/text_encoders/qwen3.5_9b_int8_convrot.safetensors" --tokenizer "${MOSS_TOKENIZER:-$M/tokenizer}" --dataset "$D/$size.toml" --output "$D/$label" "$@" >"logs/$label.log" 2>&1 || { tail -c 1350 "logs/$label.log"; exit 1; }
+# Preserve the smoke-test deadline, but don't kill a real custom training
+# run before it has had a chance to save even one epoch.
+deadline=(timeout -k 25 1700)
+if [[ "$size" == custom ]]; then
+    deadline=()
+    for arg in "$@"; do
+        if [[ "$arg" == --audit || "$arg" == --audit=* ]]; then
+            deadline=(timeout -k 25 1700)
+            break
+        fi
+    done
+fi
+"${deadline[@]}" "$P" -Bu train.py --mode "$opt" --dit "$M/diffusion_models/moss_image_base_bf16.safetensors" --vae "$M/vae/flux2-vae.safetensors" --text-encoder "$M/text_encoders/qwen3.5_9b_int8_convrot.safetensors" --tokenizer "${MOSS_TOKENIZER:-$M/tokenizer}" --dataset "$D/$size.toml" --output "$D/$label" "$@" >"logs/$label.log" 2>&1 || { tail -c 1350 "logs/$label.log"; exit 1; }
 if [[ -f "$D/$label/audit.json" ]]; then cp "$D/$label/audit.json" "results/$label.json"; fi
 tail -c 320 "logs/$label.log"
