@@ -1,0 +1,5 @@
+run,steps,first_s,warm_mean_s,total_s,peak_MiB,warm_saving_pct,total_saving_pct
+audit-route-raw6,6,9.9411,10.1375,60.6289,12359.5859,0.0,0.0
+audit-route-final6,6,8.1714,8.0115,48.229,12202.0859,20.97,20.45
+audit-route-auto6,6,8.5495,8.3313,50.2061,12202.0859,17.82,17.19
+audit-generic6,6,8.1647,8.0544,48.4368,12202.0859,20.55,20.11

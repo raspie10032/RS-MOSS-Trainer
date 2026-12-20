@@ -1,0 +1,5 @@
+run,steps,first_s,warm_mean_s,total_s,peak_MiB,warm_saving_pct,total_saving_pct
+audit-pipeline-base6,6,8.5812,8.196,49.5612,12202.0859,0.0,0.0
+audit-pipeline-final6,6,8.2321,7.9969,48.2167,11949.7471,2.43,2.71
+audit-pipeline-control6,6,7.7815,7.4832,45.1974,12202.0742,0.0,0.0
+audit-pipeline-repeat6,6,7.8027,7.2694,44.1495,11949.7471,2.86,2.32

@@ -20,3 +20,12 @@ __pycache__/
 *.egg-info/
 
 .ruff_cache/
+
+# Local training outputs, cache manifests and incomplete checkpoint writes
+*.partial
+*.state
+/finetune/data/
+/finetune/models/
+/finetune/output/
+/finetune/runs/
+steps.jsonl

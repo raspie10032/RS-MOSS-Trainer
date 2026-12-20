@@ -1,4 +1,6 @@
-# 설치와 실행
+# 기본 LoRA 설치와 실행
+
+[학습 방식 선택](../README.md) · [전체 파인튜닝](../finetune/README.md) · [Ada·Blackwell·UHD LoRA](../experiments/uhd/README.md)
 
 | 항목 | 검증 환경 및 지원 범위 |
 |---|---|

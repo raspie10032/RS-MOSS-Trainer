@@ -1,4 +1,6 @@
-# MOSS LoRA 학습 비교
+# 기본 LoRA 학습 비교
+
+[학습 방식 선택](../README.md) · [전체 파인튜닝 비교](ft50/README.md) · [Ada·Blackwell·UHD LoRA](../experiments/uhd/README.md)
 
 ## 속도 측정 조건
 

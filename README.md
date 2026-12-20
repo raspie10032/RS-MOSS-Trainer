@@ -1,10 +1,30 @@
 # RS MOSS Trainer
 
-MOSS-Image Base용 LoRA 학습기입니다. [sd-scripts 순정](https://github.com/kohya-ss/sd-scripts/tree/11d8cedd0c67b93a10f8b2d75f43554f6f12c794)과 RS 가속본을 별도 폴더에 설치해 같은 설정으로 비교할 수 있습니다.
+MOSS-Image Base의 LoRA와 **전체 DiT 파인튜닝**을 지원합니다. Linux에서 NVIDIA GPU 한 장으로 실행합니다.
 
-[설치와 실행](docs/guide.md) · [실측 조건과 검증 기록](benchmarks/README.md) · [라이선스](LICENSE) · [출처](NOTICE)
+## 학습 방식 선택
 
-![순전파 중간값을 보관해 역전파에서 재사용하는 과정](docs/replay.png)
+| 목적 | 시작 위치 | 저장 결과 |
+|---|---|---|
+| 기본 LoRA · 순정과 가속 비교 | [설치와 실행](docs/guide.md) · [실측](benchmarks/README.md) | LoRA |
+| Ada · Blackwell 가변 입력 LoRA | [Ada](experiments/uhd/ADA.md) · [Blackwell](experiments/uhd/BLACKWELL.md) | LoRA |
+| 4K · 저메모리 LoRA | [UHD 실행 가이드](experiments/uhd/RUN.md) | LoRA |
+| 전체 파인튜닝 · 실험판 | [실행과 재개](finetune/README.md) · [50스텝 검증](benchmarks/ft50/README.md) | 독립 BF16 DiT |
+| 다른 학습기에 FP32 마스터 전송 적용 | [master_stream API](finetune/master_stream/README.md) | Python 모듈 |
+
+기본 LoRA와 전체 파인튜닝은 루트의 `bootstrap.py`로 설치합니다. [sd-scripts v0.12.2](https://github.com/kohya-ss/sd-scripts/tree/11d8cedd0c67b93a10f8b2d75f43554f6f12c794)와 RS 패치본을 각각 준비합니다. Ada·Blackwell·UHD LoRA는 `experiments/uhd/`에서 별도로 설치합니다.
+
+## 전체 파인튜닝 · RTX 5060 Ti 16GB
+
+MOSS의 42개 블록을 포함해 DiT 파라미터 5,082,308,608개를 갱신했습니다. 텍스트 인코더와 VAE는 동결하고 캐시를 사용합니다.
+
+| 832×1216 · 50스텝 | RS 초기판 | 부스트 |
+|---|---:|---:|
+| 학습 시간 (초/스텝) | 21.189 | **7.956** |
+| FP32 마스터 저장량 (GiB) | 18.93 | **10.06** |
+| 처리량 | 1.00배 | **2.66배** |
+
+동일 입력에서 모든 스텝의 손실값과 최종 모델·마스터·옵티마이저·난수 상태가 비트 단위로 일치했습니다. RS 초기판 대비 여러 최적화의 합산 결과입니다. 로딩, 캐시 생성, 저장은 제외했습니다. [측정 조건과 한계](benchmarks/ft50/README.md)
 
 ## Blackwell · Ada 가변 길이 LoRA 실험판
 
@@ -29,6 +49,8 @@ RTX 4070 Ti SUPER 16GB에서 3840×2160 LoRA를 시험했습니다. 순정은 Py
 
 ## 기본 학습기 · MOSS LoRA 학습 실측
 
+![순전파 중간값을 보관해 역전파에서 재사용하는 과정](docs/replay.png)
+
 | GPU | 순정 sd-scripts v0.12.2 → RS 실험판 (초/스텝) | 시간 단축 | 처리량 | 최대 할당 VRAM (MiB) |
 |---|---:|---:|---:|---:|
 | RTX 4070 Ti SUPER | 3.2324 → 1.3028 | **59.70%** | **2.48배** | 9,825 → 12,418 |
@@ -44,7 +66,7 @@ RTX 4070 Ti SUPER 16GB에서 3840×2160 LoRA를 시험했습니다. 순정은 Py
 
 속도는 실험판에서 측정했습니다. 별도 학습기로 옮긴 뒤에는 소규모 학습의 저장 결과를 확인했습니다. 장기 학습이나 다른 환경에서는 결과가 달라질 수 있습니다.
 
-## 사용 범위
+## 기본 LoRA 사용 범위
 
 | 항목 | 조건 |
 |---|---|
@@ -52,3 +74,5 @@ RTX 4070 Ti SUPER 16GB에서 3840×2160 LoRA를 시험했습니다. 순정은 Py
 | 설정 | BF16, 배치 1, rank/alpha 32/32, AdamW |
 | 메모리 | 가속 시작 시 가용 RAM 최소 28,000 MiB 확인 |
 | 모드 | 순정 `stock` · 가속 `boost` |
+
+[라이선스](LICENSE) · [출처](NOTICE)

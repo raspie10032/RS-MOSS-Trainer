@@ -1,0 +1,5 @@
+run,steps,first_s,warm_mean_s,total_s,peak_MiB,warm_saving_pct,total_saving_pct
+audit-fp32-master6,6,13.5653,16.3214,95.1726,12165.9604,0.0,0.0
+audit-split-master6,6,11.0707,12.1794,71.9679,12267.9604,25.38,24.38
+audit-overlap-master6,6,10.5915,10.0682,60.9326,12344.4604,38.31,35.98
+audit-generic6,6,8.1647,8.0544,48.4368,12202.0859,50.65,49.11
