@@ -4,6 +4,7 @@ Each saved projection weight refers to its block, never to a recycled ring slot.
 
 from contextlib import ExitStack, contextmanager
 from functools import partial
+import os
 
 import torch
 
@@ -84,6 +85,10 @@ class Graph:
         self.chunk = 8 * MiB if self.blackwell else 0
         bw_copy.limit_weights(weights, self.chunk)
         self.limit = self.replay.cap
+        # Extra slack for allocator fragmentation when bucket shapes change.
+        self.layout_reserve = int(os.getenv("MOSS_LAYOUT_RESERVE_MIB", "0")) * MiB
+        if self.layout_reserve < 0:
+            raise ValueError("MOSS_LAYOUT_RESERVE_MIB must be nonnegative")
         self.reset()
 
     def reset(self):
@@ -211,7 +216,7 @@ class Graph:
             budget -= n * 16384 * 2
         reserve = max(self.replay.guard, 10 << 30)
         host = min(self.limit, len(self.pool) * layout.PAGE + max(0, staging.available() - reserve))
-        decision = layout.layout(n, budget, host)
+        decision = layout.layout(n, budget - self.layout_reserve, host)
         self.local, self.extra = decision if decision is not None else (None, 0)
         if self.local is not None and n not in self.plans:
             from triton.errors import TritonError

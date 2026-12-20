@@ -1,6 +1,12 @@
 # RS MOSS Trainer
 
-MOSS-Image Base의 LoRA와 **전체 DiT 파인튜닝**을 지원합니다. Linux에서 NVIDIA GPU 한 장으로 실행합니다.
+MOSS-Image Base의 LoRA와 **전체 DiT 파인튜닝**을 지원합니다. BF16을 지원하는 NVIDIA GPU 한 장을 사용합니다.
+
+**[GUI 다운로드](https://github.com/raspie10032/RS-MOSS-Trainer/releases/latest) · [설치와 사용법](docs/desktop.md)**
+
+Linux에서 순정 LoRA, Ada Boost, Blackwell Boost, 전체 DiT 캐시 생성과 파인튜닝을 한 창에서 실행합니다. Python 소스 배포판으로, 학습 환경과 모델은 별도로 준비하세요. Windows와 WSL2는 실기 검증 전입니다.
+
+[![RS MOSS Trainer의 학습 설정과 예시 로그](docs/desktop.png)](docs/desktop.md)
 
 ## 학습 방식 선택
 

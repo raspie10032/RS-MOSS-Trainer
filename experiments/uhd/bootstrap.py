@@ -40,7 +40,8 @@ def configure(source):
             raise SystemExit("Unexpected changes after checkout")
         fast = work / "accelerated"
         shutil.copytree(base, fast, ignore=shutil.ignore_patterns(".git"))
-        subprocess.run(["git", "apply", "--no-index", str(ROOT / "moss.patch")], cwd=fast, check=True)
+        patch = (ROOT / "moss.patch").read_bytes().replace(b"\r\n", b"\n")
+        subprocess.run(["git", "apply", "--no-index", "-"], input=patch, cwd=fast, check=True)
         shutil.copyfile(ROOT / "rs_moss/ops/moss_training_ops.py", fast / "library/moss_training_ops.py")
         (work / "revision").write_text(COMMIT + "\n")
         work.rename(RUNTIME)

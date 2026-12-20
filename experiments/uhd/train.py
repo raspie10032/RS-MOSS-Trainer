@@ -198,7 +198,8 @@ def main():
             raise SystemExit(f"Missing path {item}")
     if os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8") not in (":4096:8", ":16:8"):
         raise SystemExit("Use CUBLAS_WORKSPACE_CONFIG=:4096:8")
-    os.environ.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
+    if sys.platform == "linux":
+        os.environ.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
     import torch
 
     if torch.cuda.device_count() != 1 or not torch.cuda.is_bf16_supported():
