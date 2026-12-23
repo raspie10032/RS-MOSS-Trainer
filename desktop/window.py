@@ -237,7 +237,7 @@ class Window(QMainWindow):
         self.fields["resume"].clear()
         for key in ("rank", "alpha", "epochs", "lr", "limit", "ram", "reserve", "resolution"):
             enabled = {"rank": not full and not cache, "alpha": not full and not cache,
-                       "ram": mode in ("ada", "blackwell", "blackwell_pack"), "reserve": mode in ("ada", "blackwell", "blackwell_pack"),
+                       "ram": mode in ("ada", "blackwell", "blackwell_pack", "blackwell_dense"), "reserve": mode in ("ada", "blackwell", "blackwell_pack", "blackwell_dense"),
                        "resolution": not full}.get(key, not cache)
             self.params.setRowVisible(self.fields[key], enabled)
         self.params.setRowVisible(self.route, full)
@@ -245,7 +245,7 @@ class Window(QMainWindow):
         self.params.setRowVisible(self.save_hint, not cache)
         self.start.setText("캐시 만들기" if cache else "학습 시작")
         self.note.setText("하위 폴더까지 학습합니다. 전체 가중치 저장에 에포크당 약 9.47 GiB가 필요합니다." if full else
-                          "MXFP8 양자화로 학습 결과가 달라집니다. 생성 품질은 미검증입니다." if mode == "blackwell_pack" else
+                          "MXFP8 양자화로 학습 결과가 달라집니다. 생성 품질은 미검증입니다." if mode in ("blackwell_pack", "blackwell_dense") else
                           "이미지 폴더에 캐시를 씁니다. 캡션 변경 시 이전 캐시와 분리하세요.")
 
     def browse(self, key):

@@ -28,7 +28,7 @@ class MatrixBank:
         self.active = {}
         self.bad = torch.zeros((), device=graph.device, dtype=torch.int32)
         self.count = 0
-        self.fuse_pack = graph.projection.request == 'linear8-pack'
+        self.fuse_pack = graph.projection.request in ('linear8-pack', 'linear8-dense')
         self.calibrate = self.fuse_pack or graph.projection.request == 'linear8-cal'
         self.gains = {}
 
@@ -172,7 +172,6 @@ class MatrixBank:
             if epilogue is None:
                 y = accel._product(pa, pw, output_dtype=torch.bfloat16)[:a.size(0)]
             else:
-                from .fused_up8 import run
                 h, u, lut, scale = epilogue
                 if (reverse or name != 'ffn_up_gate' or a.shape[1:] != (3072,)
                         or h.shape != (len(a), self.graph.rank) or u.shape != (16384, self.graph.rank)
@@ -180,8 +179,15 @@ class MatrixBank:
                         or any(t.device != a.device or t.dtype != torch.bfloat16
                                or not t.is_contiguous() for t in (h, u, lut))):
                     raise ValueError('invalid linear8 FFN epilogue')
-                y = run(pa, pw, h, u, lut, scale, self.gain(layer), bad=self.bad if self.fuse_pack else None)
-                self.stats['fused_up'] = self.stats.get('fused_up', 0) + 1
+                if self.graph.projection.request == 'linear8-dense':
+                    from .gb206_kernels import finish
+                    base = accel._product(pa, pw, output_dtype=torch.bfloat16)[:len(a)]
+                    y = finish(base, h, u, lut, scale, reuse=True, gains=self.gain(layer), bad=self.bad)
+                    self.stats['dense_up'] = self.stats.get('dense_up', 0) + 1
+                else:
+                    from .fused_up8 import run
+                    y = run(pa, pw, h, u, lut, scale, self.gain(layer), bad=self.bad if self.fuse_pack else None)
+                    self.stats['fused_up'] = self.stats.get('fused_up', 0) + 1
         self.seen.add((layer, reverse))
         key = ('dx_' if reverse else 'fwd_') + name
         self.stats[key] = self.stats.get(key, 0) + 1
@@ -194,6 +200,8 @@ class MatrixBank:
             raise RuntimeError('incomplete MXFP8 pass')
         if self.graph.projection.request in ('linear8', 'linear8-cal', 'linear8-pack') and self.stats.get('fused_up') != 42:
             raise RuntimeError('incomplete fused FFN pass')
+        if self.graph.projection.request == 'linear8-dense' and self.stats.get('dense_up') != 42:
+            raise RuntimeError('incomplete scaled_mm FFN pass')
         if self.calibrate and self.stats.get('fused_qkv_dx') != 126:
             raise RuntimeError('incomplete fused QKV gradient pass')
         if self.fuse_pack and (self.stats.get('pack_grad') != 210

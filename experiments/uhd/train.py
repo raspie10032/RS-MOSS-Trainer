@@ -40,7 +40,7 @@ def options(argv=None):
         type=positive,
         help="Measure this many updates, then exit without saving a LoRA. Default warmup is at most two updates.",
     )
-    p.add_argument("--gb206", "--moss-gb206", choices=("exact", "linear8", "linear8-cal", "linear8-pack"),
+    p.add_argument("--gb206", "--moss-gb206", choices=("exact", "linear8", "linear8-cal", "linear8-pack", "linear8-dense"),
                    help="Blackwell LoRA only. linear8 modes use lossy MXFP8 forward and input gradients.")
     a = p.parse_args(argv)
     if a.gb206 and not a.blackwell:

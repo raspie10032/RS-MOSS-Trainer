@@ -68,6 +68,16 @@ def test_situ_forward(rank):
     b, a, p = fused_up8.run(*args, bad=bad)
     assert torch.equal(pair, b) and torch.equal(y, a)
     check(p, y, bad)
+    raw = _product(*args[:2], output_dtype=torch.bfloat16)[:n]
+    # Dense rounds the GEMM to BF16 before channel correction.
+    expected = (raw.float() * args[-1]).bfloat16() + (args[2] @ args[3].T)*args[5]
+    v, g = expected.view(torch.uint16).long().chunk(2, -1)
+    expected_y = args[4][v] * args[4][65536 + g]
+    dense_pair, dense_y, packed = gb206_kernels.finish(
+        raw, *args[2:6], reuse=True, gains=args[-1], bad=bad)
+    assert dense_pair.data_ptr() == raw.data_ptr()
+    assert torch.equal(dense_pair, expected) and torch.equal(dense_y, expected_y)
+    check(packed, dense_y, bad)
 
 
 def test_invalid_flag():
@@ -91,3 +101,11 @@ def test_pack_completion():
     bank.stats.update(producer_pack=252, native_situ=True)
     bank.finish(None)
     assert bank.count == 2
+
+    bank.graph.projection.request = 'linear8-dense'
+    with pytest.raises(RuntimeError, match='scaled_mm FFN'):
+        bank.finish(None)
+    bank.stats.pop('fused_up')
+    bank.stats['dense_up'] = 42
+    bank.finish(None)
+    assert bank.count == 3

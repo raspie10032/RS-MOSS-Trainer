@@ -5,7 +5,7 @@ from . import gb206_accel as accel
 
 class Projection:
     def __init__(self, mode):
-        if mode not in ('exact', 'fp8', 'spill8', 'fp8-spill8', 'ffn-spill8', 'matrix8', 'direct-mm', 'direct-wide', 'direct-route', 'fused-up8', 'linear8', 'linear8-cal', 'linear8-pack'):
+        if mode not in ('exact', 'fp8', 'spill8', 'fp8-spill8', 'ffn-spill8', 'matrix8', 'direct-mm', 'direct-wide', 'direct-route', 'fused-up8', 'linear8', 'linear8-cal', 'linear8-pack', 'linear8-dense'):
             raise ValueError(mode)
         self.transport8 = mode in ('spill8', 'fp8-spill8', 'ffn-spill8')
         self.request = mode
@@ -44,7 +44,7 @@ class Projection:
                 self.weights.popitem()
             self.stats['limit'] = self.limit
             return full - (self.limit * 99 << 19)
-        if self.request in ('matrix8', 'linear8', 'linear8-cal', 'linear8-pack'):
+        if self.request in ('matrix8', 'linear8', 'linear8-cal', 'linear8-pack', 'linear8-dense'):
             self.enabled = True
             return budget - (32 << 20)
         # memory_allocated already includes the persistent encodings.

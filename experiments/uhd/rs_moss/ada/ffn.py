@@ -48,7 +48,7 @@ class FFN(torch.autograd.Function):
             base_up = None
             if plan["pair"]:
                 fused_pair = projection.fused_up(plan["layer"], a, w1, h1, u1, forward_lut, plan["scale"])
-        elif bank and projection.request in ('linear8', 'linear8-cal', 'linear8-pack'):
+        elif bank and projection.request in ('linear8', 'linear8-cal', 'linear8-pack', 'linear8-dense'):
             base_up = None
             fused_pair = bank.mm(plan['layer'], a, epilogue=(h1, u1, forward_lut, plan['scale']))
         elif bank:

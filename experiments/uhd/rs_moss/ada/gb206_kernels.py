@@ -4,6 +4,7 @@ import triton
 import triton.language as tl
 from .gb206_accel import _Packed
 from .rank32 import adapter_dot
+from .producer8 import buffers, store_pack
 
 
 @triton.jit
@@ -46,12 +47,15 @@ def encode(x, bad, *, gains=None):
 
 
 @triton.jit
-def _finish(BASE, H, U, T, P, Y, M, R: tl.constexpr, SCALE: tl.constexpr):
+def _finish(BASE, H, U, T, P, Y, GAINS, V, S, BAD, M, R: tl.constexpr, SCALE: tl.constexpr):
     i = tl.program_id(0)*32 + tl.arange(0, 32)
     j = tl.program_id(1)*64 + tl.arange(0, 64)
     off = i[:, None]*16384 + j[None, :]
     a = tl.load(BASE + off, i[:, None] < M, 0.)
     b = tl.load(BASE + off + 8192, i[:, None] < M, 0.)
+    if GAINS is not None:
+        a = (a.to(tl.float32) * tl.load(GAINS + j)[None, :]).to(tl.bfloat16)
+        b = (b.to(tl.float32) * tl.load(GAINS + j + 8192)[None, :]).to(tl.bfloat16)
     v = adapter_dot(H, U, i, j, M, 16384, True, R)
     g = adapter_dot(H, U, i, j+8192, M, 16384, True, R)
     v = (a.to(tl.float32) + (v*SCALE).to(tl.bfloat16).to(tl.float32)).to(tl.bfloat16)
@@ -60,10 +64,13 @@ def _finish(BASE, H, U, T, P, Y, M, R: tl.constexpr, SCALE: tl.constexpr):
     tl.store(P + off + 8192, g, i[:, None] < M)
     h = tl.load(T + v.to(tl.uint16, bitcast=True).to(tl.int32))
     s = tl.load(T + 65536 + g.to(tl.uint16, bitcast=True).to(tl.int32))
-    tl.store(Y + i[:, None]*8192 + j[None, :], h.to(tl.float32)*s.to(tl.float32), i[:, None] < M)
+    val = (h.to(tl.float32)*s.to(tl.float32)).to(tl.bfloat16)
+    tl.store(Y + i[:, None]*8192 + j[None, :], val, i[:, None] < M)
+    if V is not None:
+        store_pack(val, V, S, BAD, i, tl.program_id(1)*64, M, 8192, 32, 64)
 
 
-def finish(base, h, u, table, scale, *, reuse=False):
+def finish(base, h, u, table, scale, *, reuse=False, gains=None, bad=None):
     n, rank = h.shape
     if (base.shape != (n, 16384) or u.shape != (16384, rank) or table.numel() != 131072
             or any(t.dtype != torch.bfloat16 or t.device != base.device or not t.is_contiguous()
@@ -72,5 +79,12 @@ def finish(base, h, u, table, scale, *, reuse=False):
     # Every tile reads and overwrites only its own pair of columns.
     p = base if reuse else torch.empty_like(base)
     y = h.new_empty((n, 8192))
-    _finish[(triton.cdiv(n,32),128)](base,h,u,table,p,y,n,rank,scale,enable_fp_fusion=False)
-    return p,y
+    if gains is not None and (gains.shape != (16384,) or gains.device != base.device
+                              or gains.dtype != torch.float32 or not gains.is_contiguous()):
+        raise ValueError("invalid FFN channel gains")
+    packed = buffers(h, 8192, bad) if bad is not None else None
+    _finish[(triton.cdiv(n,32),128)](
+        base, h, u, table, p, y, gains, packed.values if packed else None,
+        packed.scales.view(torch.uint8) if packed else None, bad, n, rank, scale,
+        enable_fp_fusion=False)
+    return (p, y, packed) if packed else (p, y)

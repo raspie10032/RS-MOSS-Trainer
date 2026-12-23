@@ -296,7 +296,7 @@ class Graph:
                         self.plan.update(dd=False, dp=False, du=False)
                     # Only the validated SiTU Jacobian also emits the packed dY.
                     self.plan['bw_reduce'] = False
-                self.plan.update(bank=self.bank, pair=self.projection.request in ('linear8', 'linear8-cal', 'linear8-pack'), square=False, chain=False, reverse=False, dx=False)
+                self.plan.update(bank=self.bank, pair=self.projection.request in ('linear8', 'linear8-cal', 'linear8-pack', 'linear8-dense'), square=False, chain=False, reverse=False, dx=False)
         if self.blackwell:
             self.row["h2d_fifo"] = self.back is self.weights.engine.copy_stream
             self.row["bw_reduce"] = self.plan.get("bw_reduce", False)
@@ -390,7 +390,7 @@ def activate(model, *, split, projection=None):
         graph = Graph(model.device, hits, weights, owner.lora_down.out_features, float(owner.scale))
         graph.projection = projection
         stack.callback(graph.close)
-        if projection is not None and projection.request in ('matrix8', 'linear8', 'linear8-cal', 'linear8-pack'):
+        if projection is not None and projection.request in ('matrix8', 'linear8', 'linear8-cal', 'linear8-pack', 'linear8-dense'):
             from .matrix206 import MatrixBank
             graph.bank = MatrixBank(graph)
             if graph.bank.fuse_pack:
