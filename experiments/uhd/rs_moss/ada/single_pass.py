@@ -23,6 +23,7 @@ class Slot:
     def __init__(self, source, host=None):
         self.host = host
         self.packet_size = 0
+        self.exact_packet = False
         self.shape, self.stride = source.shape, source.stride()
         self.x = None if host is not None else source.detach()
 
@@ -115,17 +116,26 @@ class Graph:
             compress = self.spill8 and (self.projection.request != 'ffn-spill8' or t.shape[-1] == 16384)
             if compress and self.projection.bad is None:
                 self.projection.bad = torch.zeros((), device=t.device, dtype=torch.int32)
+            packet = None
+            if self.exact_spill and t.shape[-1] == 16384 and t.is_contiguous() and 0 < t.numel() <= 2**28:
+                from . import spill12
+                packet = spill12.pack(t.detach())
+                if packet is None:
+                    self.row["a_fallback"] += 1
             self.out.wait_stream(self.main)
             with torch.no_grad(), torch.cuda.stream(self.out):
                 # Short-lived packets stay on the DMA stream so they reuse
                 # the same allocation instead of fragmenting the model heap.
-                wire = t
+                wire = t if packet is None else packet
                 if compress:
                     from .spill8 import pack
                     wire = pack(t, self.projection.bad)
                 dest = tuple(s.view(torch.bfloat16) for s in self.replay.slices(wire.nbytes))
                 self.row["page_crossings"] += len(dest) - 1
                 slot = Slot(t, dest)
+                if packet is not None:
+                    slot.exact_packet = True
+                    slot.packet_size = packet.numel()
                 if compress:
                     slot.packet_size = wire.numel()
                 slot.copy_parts(wire, restore=False, limit=self.chunk)
@@ -134,7 +144,7 @@ class Graph:
             self.row["a_raw"] += t.nbytes
             self.row["a_calls"] += 1
             # Back-pressure bounds outstanding D2H tensors on the main allocator.
-            self.held.append((done, t.detach()))
+            self.held.append((done, wire.detach() if packet is not None else t.detach()))
             while len(self.held) > 4:
                 self.main.wait_event(self.held.pop(0)[0])
         self.slots[self.i].append(slot)
@@ -187,7 +197,11 @@ class Graph:
                         from .spill8 import unpack
                         packet = torch.empty(s.packet_size, device=self.device, dtype=torch.bfloat16)
                         s.copy_parts(packet, restore=True, limit=self.chunk)
-                        unpack(packet, s.shape, s.stride, out=s.x)
+                        if s.exact_packet:
+                            from . import spill12
+                            spill12.restore(packet, s.x)
+                        else:
+                            unpack(packet, s.shape, s.stride, out=s.x)
                         self.row["returned"] += packet.nbytes
                         del packet
                     else:
@@ -278,6 +292,10 @@ class Graph:
             self.extra = layout.fill_spare(n, budget, self.local, self.extra)
         self.spill8 = (getattr(getattr(self, 'projection', None), 'transport8', False)
                        and self.blackwell and 2048 <= n <= 8192)
+        self.exact_spill = (self.bank is not None and self.projection.request == 'linear8-dense'
+                            and not self.spill8 and os.getenv("RS_DENSE_SPILL12", "1") == "1")
+        if self.exact_spill:
+            self.row["activation_format"] = "bf16-lossless12"
         if self.spill8:
             self.row['activation_format'] = 'int8-g64'
         self.row.update(page_crossings=0, extra_local=self.extra)

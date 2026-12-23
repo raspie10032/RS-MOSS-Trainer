@@ -49,7 +49,7 @@ def check_transfers():
     print("PASS: reordered lookahead at depths 1, 4 and 6")
 
 
-def check(root):
+def check(root, mx=False):
     sys.path.insert(0, str(train.SD))
     from library import moss_image_models as models
     assert torch.cuda.device_count() == 1 and torch.cuda.is_bf16_supported()
@@ -72,7 +72,7 @@ def check(root):
     save_file(dict(train.export_state(base)), dit)
 
     def execute(name, epochs, resume=None, stream=True, route=None, pipeline=False):
-        args = Namespace(cache=cache, dit=dit, vae=vae, sd_scripts=train.SD, expect_gpu=None,
+        args = Namespace(mxfp8_dense=mx, compress_inputs=mx, cache=cache, dit=dit, vae=vae, sd_scripts=train.SD, expect_gpu=None,
                          output=root / name, limit_mib=2048, seed=42, lr=1e-4, resume=resume,
                          epochs=epochs, deferred=not stream, split=stream and route is None, overlap=stream,
                          master_route=route, master_reserve_mib=512, pipeline=pipeline,
@@ -110,4 +110,4 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
     with tempfile.TemporaryDirectory() as tmp:
-        check(Path(tmp))
+        check(Path(tmp), mx="--mxfp8-dense" in sys.argv)

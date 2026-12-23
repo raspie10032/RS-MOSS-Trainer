@@ -1,6 +1,8 @@
 # RS MOSS 학습기 GUI
 
-Linux 소스판에서 [Blackwell 손실 가속(MXFP8)](../experiments/uhd/MXFP8.md)을 선택할 수 있습니다. 같은 메뉴의 MXFP8 Dense 실험 프로필은 FFN Up/Gate에도 `scaled_mm`을 사용합니다. 두 모드 모두 양자화로 학습 결과가 달라집니다.
+Linux 소스판에서 [Blackwell 손실 가속(MXFP8)](../experiments/uhd/MXFP8.md)을 선택할 수 있습니다. 같은 메뉴의 MXFP8 Dense 실험 프로필은 FFN Up/Gate에도 `scaled_mm`을 사용합니다. Dense는 FFN 활성값을 전송할 때 무손실 압축도 사용합니다. 두 모드 모두 MXFP8 양자화로 학습 결과가 달라집니다.
+
+**Full DiT**에서는 [MXFP8 Dense와 블록 입력 무손실 압축](../finetune/README.md)을 각각 선택합니다. 둘 다 기본값은 꺼짐입니다.
 
 저장소 루트에서 실행합니다. GUI는 PySide6로 동작하며 학습은 선택한 Python의 별도 프로세스에서 진행합니다. 학습용으로 BF16을 지원하는 NVIDIA GPU 한 장이 필요합니다.
 

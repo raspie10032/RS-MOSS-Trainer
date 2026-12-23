@@ -55,6 +55,13 @@ class JobTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             j.prepare()
 
+    def test_full_mx(self):
+        j = replace(self.job, profile="full")
+        for option in ("--mxfp8-dense", "--compress-inputs"):
+            self.assertNotIn(option, j.argv())
+            self.assertIn(option, replace(j, mxfp8_dense=True, compress_inputs=True).argv())
+            self.assertNotIn(option, replace(self.job, mxfp8_dense=True, compress_inputs=True).argv())
+
     def test_profiles(self):
         for profile in ("ada", "blackwell", "blackwell_pack", "blackwell_dense", "cache", "full"):
             j = replace(self.job, profile=profile)

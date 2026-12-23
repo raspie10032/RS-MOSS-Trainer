@@ -64,13 +64,18 @@ def test_situ_forward(rank):
     pair, y = fused_up8.run(*args)
     from rs_moss.ada.gb206_accel import _product
     base = (_product(*args[:2])[:n] * args[-1]).bfloat16()
-    assert torch.equal(pair, base + (args[2] @ args[3].T)*.5)
+    # adapter_dot zero-pads the last K fragment to 32. An unaligned
+    # torch.mm can use a different reduction order (rank 37, seed 0).
+    pad = (-rank) % 32
+    left, right = (torch.nn.functional.pad(x, (0, pad)) for x in args[2:4])
+    delta = (left @ right.T) * args[5]
+    assert torch.equal(pair, base + delta)
     b, a, p = fused_up8.run(*args, bad=bad)
     assert torch.equal(pair, b) and torch.equal(y, a)
     check(p, y, bad)
     raw = _product(*args[:2], output_dtype=torch.bfloat16)[:n]
     # Dense rounds the GEMM to BF16 before channel correction.
-    expected = (raw.float() * args[-1]).bfloat16() + (args[2] @ args[3].T)*args[5]
+    expected = (raw.float() * args[-1]).bfloat16() + delta
     v, g = expected.view(torch.uint16).long().chunk(2, -1)
     expected_y = args[4][v] * args[4][65536 + g]
     dense_pair, dense_y, packed = gb206_kernels.finish(
@@ -109,3 +114,16 @@ def test_pack_completion():
     bank.stats['dense_up'] = 42
     bank.finish(None)
     assert bank.count == 3
+
+
+def test_dense_spill12():
+    from rs_moss.ada import spill12
+    x = sample(512, 16384)
+    bits = x.view(torch.int16).flatten()
+    bits[:65536] = torch.arange(65536, device=x.device, dtype=torch.int32).short()
+    packet = spill12.pack(x)
+    assert packet is not None and packet.nbytes < x.nbytes
+    restored = torch.empty_like(x)
+    spill12.restore(packet, restored)
+    assert torch.equal(bits, restored.view(torch.int16).flatten())
+    assert spill12.pack(x.zero_()) is None

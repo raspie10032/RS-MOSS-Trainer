@@ -98,6 +98,8 @@ class Job:
     limit: int = 13312
     ram: int = 13312
     route: str = "auto"
+    mxfp8_dense: bool = False
+    compress_inputs: bool = False
     reserve: int = 0
 
     @property
@@ -205,6 +207,10 @@ class Job:
         if self.resume:
             cmd += ["--resume", absolute(self.resume)]
         if self.profile == "full":
+            if self.mxfp8_dense:
+                cmd.append("--mxfp8-dense")
+            if self.compress_inputs:
+                cmd.append("--compress-inputs")
             return cmd + ["--cache", str(self.data), "--limit-mib", str(self.limit),
                           "--boost", "--master-route", self.route, "--overlap", "--depth", "4",
                           "--fused", "--parallel", "--pipeline"]

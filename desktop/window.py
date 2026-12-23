@@ -140,6 +140,10 @@ class Window(QMainWindow):
                           ("resident", "GPU 상주")):
             self.route.addItem(name, key)
         self.params.addRow("FP32 마스터", self.route)
+        self.mx = QCheckBox("Blackwell 손실 가속 · MXFP8 Dense (SM120 실험)")
+        self.compress = QCheckBox("블록 입력 무손실 압축")
+        self.params.addRow(self.mx)
+        self.params.addRow(self.compress)
         self.save = QCheckBox("에포크마다 재개 상태도 저장")
         self.params.addRow(self.save)
         self.save_hint = label("가중치는 매 에포크 저장합니다. 재개 시 완료한 에포크를 포함한 총횟수를 입력하세요.", "note")
@@ -241,6 +245,8 @@ class Window(QMainWindow):
                        "resolution": not full}.get(key, not cache)
             self.params.setRowVisible(self.fields[key], enabled)
         self.params.setRowVisible(self.route, full)
+        self.params.setRowVisible(self.mx, full)
+        self.params.setRowVisible(self.compress, full)
         self.params.setRowVisible(self.save, not cache)
         self.params.setRowVisible(self.save_hint, not cache)
         self.start.setText("캐시 만들기" if cache else "학습 시작")
@@ -283,6 +289,8 @@ class Window(QMainWindow):
                     edit.setText(str(getattr(job, key)))
             self.fields["resume"].clear()
             self.route.setCurrentIndex(max(0, self.route.findData(job.route)))
+            self.mx.setChecked(job.mxfp8_dense)
+            self.compress.setChecked(job.compress_inputs)
             self.save.setChecked(job.save_state)
             self.new_run(Path(filename).parent.parent)
         except (OSError, TypeError, ValueError) as error:
@@ -301,6 +309,8 @@ class Window(QMainWindow):
             except ValueError:
                 raise ValueError(f"{key} 입력값을 확인하세요.") from None
         return Job(profile=self.profile.currentData(), gpu=self.selected_gpu(), route=self.route.currentData(),
+                   mxfp8_dense=self.mx.isChecked() and self.profile.currentData() == "full",
+                   compress_inputs=self.compress.isChecked() and self.profile.currentData() == "full",
                    save_state=self.save.isChecked() and self.profile.currentData() != "cache", **args)
 
     def show_plan(self):

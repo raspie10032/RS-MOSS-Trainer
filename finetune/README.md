@@ -8,9 +8,44 @@ DiT 전체를 BF16으로 학습하고 FP32 마스터 가중치와 Adafactor 통�
 |---|---|
 | 실행 | Linux x86-64, Python 3.12, PyTorch 2.14.0+cu130, Triton 3.8.0 |
 | GPU | RTX 5060 Ti 16GB 한 장, PyTorch 할당 상한 13,312 MiB |
-| 학습 | BF16 DiT, 배치 1, 누적 1, PyTorch Adafactor, 결정론 활성화 |
+| 학습 | BF16 DiT, 기본 배치 1, 누적 1, PyTorch Adafactor, 결정론 활성화 |
 | 입력 | 이미지마다 캡션 1개, 드롭아웃 0, 고정 VAE·텍스트 캐시 |
 | 저장 | 매 에포크 모델 약 9.47 GiB, 선택적 재개 상태 약 18.94 GiB 추가 |
+
+## Blackwell 전체 파인튜닝 실험 옵션
+
+GUI의 **Full DiT**에서 두 옵션을 독립적으로 선택할 수 있습니다. 기본값은 둘 다 꺼짐입니다. CLI에서는 기존 전체 학습 명령에 아래 옵션을 추가합니다.
+
+| 옵션 | 동작 |
+|---|---|
+| `--mxfp8-dense` | SM120 손실 가속. Q, K, V, O, FFN Up/Gate와 Down의 순전파, 재계산, 입력 기울기와 가중치 기울기를 MXFP8로 계산합니다. |
+| `--compress-inputs` | 블록 입력 BF16 비트를 무손실 압축합니다. 예외가 많거나 정렬 조건을 만족하지 않으면 원본을 유지합니다. `--offload-inputs`와 병용할 수 있습니다. |
+
+`--boost`와 함께 사용할 수 있습니다. PyTorch에 `torch.nn.functional.scaled_mm`이 필요합니다. 각 행렬곱에서 현재 가중치와 입력을 해당 축을 따라 32개씩 패킹합니다. 가중치 기울기는 배치와 토큰을 합친 축을 128의 배수로 0 패딩합니다. 가중치 업데이트 후 이전 패킹 결과를 재사용하지 않습니다. 마스터와 Adafactor 경로는 그대로 유지합니다.
+
+Q·K·V는 동일한 입력 텐서와 버전일 때 한 번 패킹한 값을 공유합니다. 42블록의 순전파와 재계산에서 `steps.jsonl`의 `mx_shared`가 168이면 입력 패킹을 168회 생략한 것입니다. 역전파는 출력 기울기를 한 번 읽고 두 축의 스케일을 각각 계산합니다.
+
+Dense 실행 중에는 결정론적 알고리즘을 유지하면서 PyTorch의 미초기화 메모리 자동 채우기를 끕니다. 패킹 커널이 패딩과 스케일을 모두 기록합니다. 이 설정은 프로세스 전체에 적용되며 학습 종료 및 예외 발생 시 이전 값으로 복원합니다.
+
+MXFP8은 기본 BF16과 학습 결과가 달라집니다. 장기 수렴과 품질은 미검증입니다. 수치 이상이 감지되면 해당 실행은 중단되며 마지막으로 저장된 정상 에포크에서만 재개하세요. 재개 시 옵션을 동일하게 유지하세요.
+
+### Dense 최적화 비교
+
+RTX 5060 Ti 16GB, 832×1216, 배치 1, 시드 42에서 블록 입력 압축을 켠 채 [6스텝씩 두 차례](dense-6.csv) 실행했습니다. 두 번째는 순서를 뒤집었습니다. 각 실행의 첫 스텝을 제외했습니다.
+
+| Dense 구성 | 1차 | 2차 | 평균 |
+|---|---:|---:|---:|
+| 변경 전 (beforeShare6, refReverse6) | 5.584초 | 5.543초 | 5.563초 |
+| QKV 공유, 양방향 패킹, 임시 버퍼 초기화 생략 (nofill6, optReverse6) | 5.390초 | 5.382초 | 5.386초 |
+
+네 실행에서 스텝별 Loss와 최종 BF16 모델 및 마스터·옵티마이저 상태 해시가 일치했습니다. CSV의 해시는 각 실행 마지막 행에 있습니다.
+
+단일 SM120 GPU를 선택한 뒤 저장소 루트에서 검증할 수 있습니다.
+
+```bash
+python finetune/check_dense_mx.py
+python finetune/check_resume.py --mxfp8-dense
+```
 
 ## 1. 설치와 입력 준비
 
@@ -59,6 +94,37 @@ python finetune/compare.py runs/ft-check-control runs/ft-check-fast
 
 비교기는 설정, 샘플 순서, 해상도, 스텝별 손실값, 최종 BF16 모델과 FP32 마스터·옵티마이저 해시를 대조합니다. 같은 모델과 캐시 파일을 유지하세요. 모델은 경로와 수정 시각, 캐시는 상대 경로·크기·수정 시각으로 확인합니다. 불일치하면 학습에 적용하기 전에 원인을 확인하세요.
 
+### 같은 해상도끼리 묶어서 처리하기
+
+`--batch-size`가 2 이상이면 실제 잠재값의 높이와 너비가 같은 이미지끼리 묶습니다. 각 이미지의 캡션과 위치 정보, 노이즈, 시점은 독립적으로 처리합니다. 마지막에 남는 이미지는 작은 배치로 처리합니다. 한 번의 갱신에 배치 전체의 평균 손실을 사용하므로 배치 크기에 따라 학습 결과가 달라집니다.
+
+아래 예시는 각 해상도에 8장씩 총 24장이 있는 캐시를 사용합니다. 먼저 위의 `inputs` 배열을 설정하세요. 결과 해시만 남기는 명령입니다.
+
+```bash
+export PYTORCH_ALLOC_CONF=expandable_segments:True,pinned_max_round_threshold_mb:32
+common=(--boost --overlap --parallel --fused --pipeline --bucket-by-resolution --audit-only)
+multi=(--offload-inputs --split-attention)
+python finetune/train.py "${inputs[@]}" "${common[@]}" --master-route split \
+  --batch-size 1 --depth 4 --steps 24 --output runs/b1
+for route in split raw; do
+  python finetune/train.py "${inputs[@]}" "${common[@]}" "${multi[@]}" --master-route "$route" \
+    --batch-size 2 --depth 4 --steps 12 --output "runs/b2-$route"
+  python finetune/train.py "${inputs[@]}" "${common[@]}" "${multi[@]}" --master-route "$route" \
+    --batch-size 4 --depth 1 --split-checkpoints --steps 6 --output "runs/b4-$route"
+done
+python finetune/compare.py runs/b2-raw runs/b2-split
+python finetune/compare.py runs/b4-raw runs/b4-split
+```
+
+| 설정 | 효과 |
+|---|---|
+| `--bucket-by-resolution` | 배치 1도 같은 순서로 처리합니다. 같은 시드와 에포크에서 배치 크기를 바꿔도 이미지 순서를 유지합니다. |
+| `--split-attention` | 캡션 길이가 달라도 각 이미지의 유효한 토큰만 어텐션에 넣고 큰 행렬곱은 묶습니다. |
+| `--offload-inputs` | 역전파에 필요한 블록 입력을 호스트 고정 RAM에 보관합니다. |
+| `--split-checkpoints` | 어텐션과 FFN을 따로 재계산해 역전파 피크를 낮춥니다. 보관할 입력은 블록당 두 개로 늘어납니다. |
+
+배치 2와 4는 RTX 5060 Ti에서 단기 해시 비교용으로 검증했습니다. 저장하려면 `--audit-only`와 `--steps`를 빼고 아래의 학습 옵션을 사용하세요. 재개할 때는 배치와 분할 설정을 유지하세요. 4장 묶음은 1K급에서도 블록 입력에만 고정 RAM 약 8 GiB가 추가로 필요하고, 저장·재개에는 더 많은 RAM이 필요합니다.
+
 ## 3. 학습과 재개
 
 ```bash
@@ -99,6 +165,7 @@ python finetune/train.py "${inputs[@]}" "${fast[@]}" \
 
 ```bash
 python finetune/check_routing.py
+python finetune/check_batching.py
 python finetune/check_common.py --sd-scripts .runtime/accelerated
 # 선택 사항. 다음 명령은 실제 GPU를 사용합니다.
 python finetune/check_routing.py --cuda

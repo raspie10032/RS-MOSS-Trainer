@@ -5,7 +5,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import random
 import re
 import sys
 import time
@@ -16,6 +15,8 @@ import torch
 from safetensors import safe_open
 from safetensors.torch import save_file
 from master_stream import StreamStep
+from batching import (BlockInputs, collate, draw_inputs, epoch_batches, input_reserve_mib,
+                      make_buckets, split_checkpoints)
 
 ROOT = Path(__file__).resolve().parents[1]
 SD = ROOT / ".runtime" / "accelerated"
@@ -120,6 +121,20 @@ def save_checked(path, tensors, meta):
 
 
 def run(args):
+    if not getattr(args, "mxfp8_dense", False):
+        return _run(args)
+    # Dense pack kernels explicitly write zero padding and every scale.
+    # Keep deterministic algorithms enabled, skip debug fills of scratch.
+    settings = torch.utils.deterministic
+    previous = settings.fill_uninitialized_memory
+    try:
+        settings.fill_uninitialized_memory = False
+        return _run(args)
+    finally:
+        settings.fill_uninitialized_memory = previous
+
+
+def _run(args):
     library = args.sd_scripts.resolve() / "library"
     for name in ("moss_image_models.py", "flux2_vae.py", *(("moss_training_ops.py",) if args.boost else ())):
         if not (library / name).is_file():
@@ -163,7 +178,14 @@ def run(args):
     torch.backends.cudnn.benchmark = False
     torch.manual_seed(args.seed)
     data = examples(args.cache)
-    if args.audit_only and args.steps > len(data) * args.epochs:
+    batch_size = getattr(args, "batch_size", 1)
+    bucketed = batch_size > 1 or getattr(args, "bucket_by_resolution", False)
+    offload = getattr(args, "offload_inputs", False)
+    max_tokens = {}
+    shapes = make_buckets(data, load_example, max_tokens) if bucketed or offload else None
+    buckets = shapes if bucketed else {None: list(range(len(data)))}
+    updates = sum((len(group) + batch_size - 1) // batch_size for group in buckets.values())
+    if args.audit_only and args.steps > updates * args.epochs:
         raise ValueError("Not enough cache pairs for the requested audit. Increase --epochs.")
     manifest = [(str(p.relative_to(args.cache)), p.stat().st_size, p.stat().st_mtime_ns)
                 for pair in data for p in pair]
@@ -171,6 +193,16 @@ def run(args):
                dataset=hashlib.sha256(json.dumps(manifest).encode()).hexdigest(),
                dit=str(args.dit.resolve()), dit_mtime=args.dit.stat().st_mtime_ns,
                boost=args.boost, vae=str(args.vae.resolve()), vae_mtime=args.vae.stat().st_mtime_ns)
+    if getattr(args, "compress_inputs", False):
+        cfg["compress_inputs"] = True
+    if bucketed:
+        cfg.update(batch_size=batch_size, bucket_by_resolution=True, updates_per_epoch=updates)
+    if getattr(args, "split_attention", False):
+        cfg["split_attention"] = True
+    if offload:
+        cfg["offload_inputs"] = True
+    if getattr(args, "split_checkpoints", False):
+        cfg["split_checkpoints"] = True
     with safe_open(args.vae, framework="pt") as f:
         bn = [f.get_tensor("bn.running_" + k).float().to(dev) for k in ("mean", "var")]
     args.output = args.output.resolve()
@@ -209,14 +241,40 @@ def run(args):
             if pipeline and route != "resident":
                 fused_checked[mode + "_pipeline"] = preflight(dev, args.lr, raw=mode == "raw", pipeline=True)
     model = load_model(args.dit, dev)
+    if getattr(args, "mxfp8_dense", False):
+        from dense_mx import install
+        install(model, dev)
+        cfg["mxfp8_dense"] = True
+    if cfg.get("split_attention"):
+        model.split_attn = True
+        make_params = model._attention_params
+        def lengths_on_cpu(img_len, mask):
+            params = make_params(img_len, mask)
+            if params.seqlens is not None:
+                params.seqlens = params.seqlens.cpu()
+            return params
+        model._attention_params = lengths_on_cpu
     if args.boost:
         model.set_moss_boost(True, dev)
-    if route == "auto":
+    if cfg.get("split_checkpoints"):
+        split_checkpoints(model)
+    if offload:
+        count = len(model.layers) * (2 if cfg.get("split_checkpoints") else 1)
+        host_reserve += input_reserve_mib(shapes, max_tokens, batch_size, model.dim, count)
+    if route == "auto" or offload:
         # CPU gradients are released before exporting an epoch. Budget the larger peak.
         elems = sum(p.numel() for p in model.parameters())
         checkpoint = 0 if args.audit_only else elems * (4 if args.save_state else 2)
         gradients = 2 * elems if args.deferred else 0
         host_reserve += (max(checkpoint, gradients) + 2**20 - 1) // 2**20
+        if route != "auto":
+            packed = route == "split" or (route is None and args.split)
+            master = (elems * (17 if packed else 32) + 7) // 8
+            if route != "resident":
+                host_reserve += (master + 2**20 - 1) // 2**20
+            available = int(re.search(r"MemAvailable:\s+(\d+)", Path("/proc/meminfo").read_text())[1]) // 1024
+            if available < host_reserve:
+                raise MemoryError(f"Need about {host_reserve} MiB available RAM with block offload, got {available} MiB")
     stepper = StreamStep(model, args.lr, args.deferred, args.split, args.overlap, args.fused,
                          args.depth, args.parallel, route=route, reserve_mib=reserve,
                          host_reserve_mib=host_reserve, pipeline=pipeline, fused_vectors=fused_vectors)
@@ -230,10 +288,10 @@ def run(args):
             record(split_checked=split_checked)
         if fused_checked:
             record(fused_checked=fused_checked)
-        train_epochs(args, model, stepper, cfg, data, bn, dev, record)
+        train_epochs(args, model, stepper, cfg, data, bn, dev, record, buckets, updates)
 
 
-def train_epochs(args, model, stepper, cfg, data, bn, dev, record):
+def train_epochs(args, model, stepper, cfg, data, bn, dev, record, buckets, updates):
     from library.flux2_vae import normalize_latents, patchify_latents
     start = 0
     if args.resume:
@@ -241,26 +299,35 @@ def train_epochs(args, model, stepper, cfg, data, bn, dev, record):
             meta = f.metadata()
             start = int(meta["epoch"])
             if (json.loads(meta["config"]) != cfg or not 0 < start < args.epochs
-                    or int(meta["step"]) != start * len(data)):
+                    or int(meta["step"]) != start * updates):
                 raise ValueError("Resume needs identical settings and a higher total epoch count")
-            stepper.restore(f, start * len(data))
+            stepper.restore(f, start * updates)
             torch.cuda.set_rng_state(f.get_tensor("rng"), dev)
     record(parameters=sum(p.numel() for p in model.parameters()), tensors=len(stepper.params),
            initial_epoch=start, train_layers=len(model.layers))
     for epoch in range(start + 1, args.epochs + 1):
-        order = list(range(len(data)))
-        random.Random(args.seed + epoch).shuffle(order)
-        for i, idx in enumerate(order, 1):
-            step = (epoch - 1) * len(data) + i
+        batches = epoch_batches(buckets, cfg.get("batch_size", 1), args.seed + epoch)
+        for i, indices in enumerate(batches, 1):
+            step = (epoch - 1) * updates + i
             torch.cuda.synchronize()
             torch.cuda.reset_peak_memory_stats()
             tic = time.perf_counter()
-            z, ctx, mask = (x.to(dev) for x in load_example(data[idx]))
+            z, ctx, mask = (x.to(dev) for x in collate([load_example(data[j]) for j in indices]))
             x = normalize_latents(patchify_latents(z), *bn)
-            noise = torch.randn_like(x)
-            sigma = torch.randn((1,), device=dev).sigmoid()
-            noisy = (1 - sigma) * x + sigma * noise
-            pred = model(noisy, sigma * 1000, ctx, mask)
+            noise, sigma = draw_inputs(x)
+            scale = sigma.view(-1, 1, 1, 1)
+            noisy = (1 - scale) * x + scale * noise
+            if cfg.get("offload_inputs") or cfg.get("compress_inputs"):
+                length = x.size(2) * x.size(3) + ctx.size(1)
+                count = len(model.layers) * (2 if cfg.get("split_checkpoints") else 1)
+                inputs = BlockInputs((len(indices), length, model.dim), count, dev,
+                                     compress=cfg.get("compress_inputs", False), offload=cfg.get("offload_inputs", False))
+                with inputs.hooks():
+                    pred = model(noisy, sigma * 1000, ctx, mask)
+                if inputs.stored != count:
+                    raise RuntimeError(f"Expected {count} checkpoint inputs, found {inputs.stored}")
+            else:
+                pred = model(noisy, sigma * 1000, ctx, mask)
             loss = torch.nn.functional.mse_loss(pred.float(), noise - x)
             if not torch.isfinite(loss):
                 raise FloatingPointError("Non-finite loss")
@@ -268,7 +335,15 @@ def train_epochs(args, model, stepper, cfg, data, bn, dev, record):
             stepper.finish()
             torch.cuda.synchronize()
             elapsed = time.perf_counter() - tic
-            record(epoch=epoch, step=step, sample=idx, fused_total=stepper.fused_count,
+            extra = {"compressed_inputs": inputs.compressed} if cfg.get("compress_inputs") else {}
+            if cfg.get("mxfp8_dense"):
+                stats = model.mx_stats
+                if stats.bad.item():
+                    raise FloatingPointError("Non-finite MXFP8 operand, discarding this run")
+                extra.update(mx_forward=stats.forward, mx_dx=stats.backward, mx_dw=stats.backward)
+                extra.update(mx_shared=stats.shared)
+                stats.forward = stats.backward = stats.shared = 0
+            record(**extra, epoch=epoch, step=step, sample=indices if cfg.get("batch_size", 1) > 1 else indices[0], fused_total=stepper.fused_count,
                    direct_total=stepper.direct_count, vector_total=stepper.vector_count, hw=[v*8 for v in z.shape[-2:]],
                    loss=loss.item(), seconds=elapsed, master_bytes=sum(t.nbytes for t in stepper.master.values()), peak_mib=torch.cuda.max_memory_allocated() / 2**20)
             if args.audit_only and step >= args.steps:
@@ -299,8 +374,15 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument("--epochs", type=int, default=1)
+    parser.add_argument("--batch-size", type=int, default=1, help="Independent images per update, grouped by latent resolution")
+    parser.add_argument("--bucket-by-resolution", action="store_true", help="Use the same bucket order even at batch size one")
+    parser.add_argument("--offload-inputs", action="store_true", help="Save main block checkpoint inputs in pinned RAM")
+    parser.add_argument("--split-checkpoints", action="store_true", help="Checkpoint attention and FFN independently to lower backward peaks")
+    parser.add_argument("--split-attention", action="store_true", help="Run each unpadded attention separately, retaining batched projections")
     parser.add_argument("--limit-mib", type=int,
                         help="Allocator cap in MiB (default 13312, auto uses free VRAM minus 1024 MiB)")
+    parser.add_argument("--compress-inputs", action="store_true", help="Lossless BF16 checkpoint compression with raw fallback")
+    parser.add_argument("--mxfp8-dense", action="store_true", help="Lossy SM120 projection GEMMs including dX and dW")
     parser.add_argument("--boost", action="store_true", help="Use sd-scripts SiTU and RoPE kernels after device preflight")
     parser.add_argument("--fused", action="store_true", help="Fuse matrix Adafactor and master writes (defaults to split)")
     parser.add_argument("--parallel", action="store_true", help="Use a second compute stream for fused matrix updates")
@@ -321,6 +403,8 @@ if __name__ == "__main__":
     parser.add_argument("--save-state", action="store_true")
     parser.add_argument("--resume", type=Path)
     args = parser.parse_args()
+    if args.batch_size < 1:
+        parser.error("Batch size must be positive")
     if not __debug__ or int(os.environ.get("WORLD_SIZE", "1")) != 1:
         parser.error("Use a single process with assertions enabled")
     if os.environ["CUBLAS_WORKSPACE_CONFIG"] not in (":4096:8", ":16:8"):
