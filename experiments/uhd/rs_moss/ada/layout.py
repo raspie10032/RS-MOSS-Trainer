@@ -67,3 +67,13 @@ def layout(n, free, host):
             return local, extra
         return None
     return None
+
+
+def fill_spare(n, free, local, extra):
+    """Spend incomplete columns on activations within the original guard."""
+    if local >= len(WIDTHS):
+        return extra
+    unit = 2 * n * WIDTHS[local]
+    used = 2 * n * (sum(WIDTHS) + (BLOCKS - 1) * sum(WIDTHS[:local]))
+    room = free - 352 * MiB - 192 * 1024 * n - used
+    return max(extra, min(BLOCKS - 1, room // unit))

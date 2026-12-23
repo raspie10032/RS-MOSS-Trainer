@@ -40,7 +40,11 @@ def options(argv=None):
         type=positive,
         help="Measure this many updates, then exit without saving a LoRA. Default warmup is at most two updates.",
     )
+    p.add_argument("--gb206", "--moss-gb206", choices=("exact", "linear8", "linear8-cal", "linear8-pack"),
+                   help="Blackwell LoRA only. linear8 modes use lossy MXFP8 forward and input gradients.")
     a = p.parse_args(argv)
+    if a.gb206 and not a.blackwell:
+        p.error("--gb206 requires --blackwell")
     a.single_pass = a.ada_1k or a.blackwell
     if a.single_pass and (a.mode != "boost" or a.native_backward):
         p.error("Ada and Blackwell require --mode boost and custom backward")
@@ -204,6 +208,7 @@ def main():
 
     if torch.cuda.device_count() != 1 or not torch.cuda.is_bf16_supported():
         raise SystemExit("Select one BF16 CUDA device with CUDA_VISIBLE_DEVICES")
+    projection = None
     if fast:
         import triton
 
@@ -214,6 +219,11 @@ def main():
             raise SystemExit(f"Boost requires {BOOST_REQUIREMENT}")
         if a.single_pass:
             ada.check_device(torch, blackwell=a.blackwell)
+        if a.gb206:
+            from rs_moss.ada.gb206 import Projection
+            projection = Projection(a.gb206)
+            if a.gb206 != "exact":
+                print(f"Blackwell 손실 가속 {a.gb206} · MXFP8 changes training results", flush=True)
         if available() < 28000 * 2**20:
             raise SystemExit("Need at least 28000 MiB available system RAM to start Boost")
     if a.audit or 'MOSS_LIMIT' in os.environ:
@@ -310,7 +320,8 @@ def main():
                 from rs_moss.guard import isolate_probes
                 with isolate_probes():
                     self.cycle = stack.enter_context(
-                        activate(accelerator.unwrap_model(unet), split=not a.native_backward)
+                        activate(accelerator.unwrap_model(unet), split=not a.native_backward,
+                                 **({"projection": projection} if projection is not None else {}))
                     )
 
         def sample_images(self, accelerator, args, epoch, global_step, *rest, **kw):

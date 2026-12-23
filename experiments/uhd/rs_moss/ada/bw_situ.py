@@ -3,11 +3,12 @@ import torch
 import triton
 import triton.language as tl
 from .rank32 import adapter_dot
+from .producer8 import store_pack
 from .ffn import _bf, _unpack
 
 
 @triton.jit
-def _jac(P, BASE, DH, D, LUT, GATE, DP, OUT, n, B: tl.constexpr, C: tl.constexpr, R: tl.constexpr):
+def _jac(P, BASE, DH, D, LUT, GATE, DP, OUT, V, S, BAD, SCALE: tl.constexpr, n, B: tl.constexpr, C: tl.constexpr, R: tl.constexpr):
     pid = tl.program_id(0)
     row = pid // (8192 // C) * B + tl.arange(0, B)
     col = pid % (8192 // C) * C + tl.arange(0, C)
@@ -29,11 +30,21 @@ def _jac(P, BASE, DH, D, LUT, GATE, DP, OUT, n, B: tl.constexpr, C: tl.constexpr
     s = _unpack(v, 48)
     ds = _bf(_bf(_bf(dc * _unpack(v, 32)) * _bf(1.0 - s)) * s)
     dt = _bf(_bf(_bf(_bf(dc * s) * 4.0) * _unpack(v, 16)) * 0.25)
-    tl.store(DP + i, _bf(_bf(db * 25.) * _unpack(u, 16)) * 0.04, mask)
-    tl.store(DP + i + 8192, ds + dt, mask)
+    left = _bf(_bf(db * 25.) * _unpack(u, 16)) * 0.04
+    right = ds + dt
+    if V is not None:
+        start = pid % (8192 // C) * C
+        left = _bf(left)
+        right = _bf(right)
+        store_pack(left, V, S, BAD, row, start, n, 16384, B, C)
+        store_pack(right, V, S, BAD, row, start + 8192, n, 16384, B, C)
+        left *= SCALE
+        right *= SCALE
+    tl.store(DP + i, left, mask)
+    tl.store(DP + i + 8192, right, mask)
 
 
-def apply(pair, base, dh, d, lut, gate):
+def apply(pair, base, dh, d, lut, gate, *, bad=None, scale=1.):
     n = pair.size(0)
     if not (0 < n <= 2**31 // 16384 and pair.shape == (n,16384)
             and base.shape == (n,8192) and dh.ndim == 2 and dh.size(0) == n
@@ -46,6 +57,12 @@ def apply(pair, base, dh, d, lut, gate):
         raise ValueError("unexpected MOSS SiTU tensors")
     dp = torch.empty_like(pair)
     y = torch.empty_like(base)
-    _jac[(triton.cdiv(n,32)*128,)](pair, base, dh, d, lut, gate, dp, y, n, 32, 64, dh.size(1),
+    p = None
+    if bad is not None:
+        from .producer8 import buffers
+        p = buffers(pair, 16384, bad)
+    _jac[(triton.cdiv(n,32)*128,)](pair, base, dh, d, lut, gate, dp, y,
+                                   p.values if p else None, p.scales.view(torch.uint8) if p else None,
+                                   bad, float(scale), n, 32, 64, dh.size(1),
                                    num_warps=4, enable_fp_fusion=False)
-    return dp, y
+    return (dp, y, p) if p else (dp, y)

@@ -3,6 +3,7 @@ On backward, materialize SiTU output for the adapter gradient while differentiat
 """
 
 import torch
+from .direct_mm import wide_mm
 import triton
 import triton.language as tl
 
@@ -40,36 +41,100 @@ class FFN(torch.autograd.Function):
         ctx.input_grad = input_grad
         a = x[0]
         h1 = a @ d1.T
-        if plan["pair"]:
-            pair, y = paired(a, w1, h1, u1, forward_lut, plan["pair_cfg"], scale=plan["scale"])
+        projection = plan.get("projection")
+        bank = plan.get('bank')
+        fused_pair = None
+        if projection is not None and projection.mode == 'fused-up8':
+            base_up = None
+            if plan["pair"]:
+                fused_pair = projection.fused_up(plan["layer"], a, w1, h1, u1, forward_lut, plan["scale"])
+        elif bank and projection.request in ('linear8', 'linear8-cal', 'linear8-pack'):
+            base_up = None
+            fused_pair = bank.mm(plan['layer'], a, epilogue=(h1, u1, forward_lut, plan['scale']))
+        elif bank:
+            base_up = bank.mm(plan['layer'], a)
         else:
+            base_up = projection.product(plan["layer"], a, w1) if projection is not None else None
+        candidate = None
+        direct_up = base_up is not None and not bank and projection.mode in ('direct-mm', 'direct-wide', 'direct-route')
+        if (bank and fused_pair is None) or direct_up:
+            from .gb206_kernels import finish
+            pair, y = finish(base_up, h1, u1, forward_lut, plan["scale"], reuse=True)
+            del base_up
+        elif base_up is not None and projection.mode == "fp8" and plan["pair"]:
+            from .gb206_kernels import finish
+            candidate = finish(base_up, h1, u1, forward_lut, plan["scale"])
+            del base_up
+        elif base_up is not None:
+            from library.moss_training_ops import situ
+            p = base_up + (h1 @ u1.T) * plan["scale"]
+            candidate = (p, situ(*p.chunk(2, -1)))
+            del base_up, p
+        down_pack = None
+        if fused_pair is not None:
+            if bank and bank.fuse_pack:
+                pair, y, down_pack = fused_pair
+            else:
+                pair, y = fused_pair
+            del fused_pair
+        elif direct_up and not projection.direct.routed:
+            projection.stats['accepted'] += 1
+        elif candidate is not None and projection.mode == "fp8":
+            pair, y = projection.accept(candidate, None)
+        elif not bank and not direct_up and plan["pair"]:
+            pair, y = paired(a, w1, h1, u1, forward_lut, plan["pair_cfg"], scale=plan["scale"])
+        elif not bank and not direct_up:
             from library.moss_training_ops import situ
             pair = (a @ w1) + (h1 @ u1.T) * plan["scale"]
             y = situ(*pair.chunk(2, -1))
-        base = mm(y, w2)
+        if candidate is not None and projection.mode == "exact":
+            pair, y = projection.accept(candidate, (pair, y))
+        if plan.get('wide'):
+            base = wide_mm(projection, y, w2, 'down')
+        else:
+            base = bank.mm(plan['down_layer'], y, packed=down_pack) if bank else mm(y, w2)
+        del down_pack
         h2 = y @ d2.T
         htab, gtab = packed
         ctx.save_for_backward(x, w1, d1, u1, w2, d2, u2, gate, htab, h1, h2, pair, gtab)
-        return expand(base, h2, u2, True, skip, gate, fused=plan["expand"], scale=plan["scale"]).unsqueeze(0)
+        return expand(base, h2, u2, True, skip, gate, fused=plan["expand"], scale=plan["scale"],
+                      gains=bank.gain(plan['down_layer']) if bank else None).unsqueeze(0)
 
     @staticmethod
     @torch.autograd.function.once_differentiable
     def backward(ctx, grad):
         x, w1, d1, u1, w2, d2, u2, gate, lut, h1, h2, pair, gtab = ctx.saved_tensors
-        g = grad[0] * gate
         scale = ctx.plan["scale"]
-        z = g if scale == 1 else g * scale
+        bank = ctx.plan.get('bank')
+        down_pack = up_pack = None
+        if bank and bank.fuse_pack:
+            g = grad[0].contiguous()
+            z, down_pack = bank.gradient(g, scale, gate)
+        else:
+            g = grad[0] * gate
+            z = g if scale == 1 else g * scale
         du2 = z.T @ h2
         dh2 = z @ u2
         from .tail_first import fused
 
-        base = mm(g, w2.T)
+        projection = ctx.plan.get('projection')
+        direct = getattr(projection, 'direct', None)
+        base = direct(g, w2.T, projection.stats, 'down_dx') if direct else None
+        if base is None:
+            base = bank.mm(ctx.plan['down_layer'], g, True, packed=down_pack) if bank else mm(g, w2.T)
+        else:
+            projection.stats['accepted'] += 1
+        del down_pack
         if ctx.plan.get('bw_reduce'):
             from .bw_reduce import fused as reduce_situ
             dg, dd2, du1 = reduce_situ(pair, base, dh2, d2, h1, lut, gtab)
         elif ctx.plan.get('bw_situ'):
             from .bw_situ import apply
-            dg, y = apply(pair, base, dh2, d2, lut, gtab)
+            if bank and bank.fuse_pack:
+                # The raw Jacobian goes straight to MXFP8. Only LoRA reads BF16.
+                dg, y, up_pack = apply(pair, base, dh2, d2, lut, gtab, bad=bank.bad, scale=scale)
+            else:
+                dg, y = apply(pair, base, dh2, d2, lut, gtab)
             dd2 = dh2.T @ y
             del y
             du1 = None
@@ -90,7 +155,7 @@ class FFN(torch.autograd.Function):
             du1 = None
         del base, z
         # The base branch always consumes the unscaled gradient.
-        z = dg if scale == 1 else dg * scale
+        z = dg if up_pack is not None or scale == 1 else dg * scale
         if du1 is None:
             du1 = z.T @ h1
         dh1 = z @ u1
@@ -99,7 +164,11 @@ class FFN(torch.autograd.Function):
         if ctx.plan["dx"]:
             dx = ctx.input_grad(dg, w1.T, dh1, d1)
         else:
-            dx = expand(mm(dg, w1.T), dh1, d1, False, fused=ctx.plan["expand_dx"])
+            if ctx.plan.get('wide'):
+                base = wide_mm(projection, dg, w1.T, 'up_dx')
+            else:
+                base = bank.mm(ctx.plan['layer'], dg, True, packed=up_pack) if bank else mm(dg, w1.T)
+            dx = expand(base, dh1, d1, False, fused=ctx.plan["expand_dx"])
         return dx.unsqueeze(0), None, dd1, du1, None, dd2, du2, grad, None, None, None, None, None
 
 
@@ -143,7 +212,7 @@ def bind(modulate):
                 and owner.lora_up.weight.shape == (n, plan["rank"])
                 and owner.lora_down.weight.shape == (plan["rank"], k)
                 and all(
-                    z.device == y.device and z.is_contiguous() and not z.is_neg()
+                    (z.device == y.device or (plan.get('bank') and z is layer.weight)) and z.is_contiguous() and not z.is_neg()
                     for z in (layer.weight, owner.lora_down.weight, owner.lora_up.weight)
                 )
             ):
@@ -159,6 +228,9 @@ def bind(modulate):
         elif plan["dd"] and plan["dp"]:
             hits["tail_first_enabled"] += 1
             hits["ffn_tile_" + str(plan["tile"])] += 1
+        if "projection" in plan:
+            plan = dict(plan, layer=b.proj.ffn_up_gate, down_layer=b.proj.ffn_down)
+            before = plan["projection"].stats.get("up", plan["projection"].stats["accepted"])
         hits["ffn_paired"] += int(plan["pair"])
         hits["ffn_compact"] += 1
         hits["packed_lut"] += 1
@@ -168,6 +240,9 @@ def bind(modulate):
             lut = _table(x.device)
             tables[x.device] = (lut[:, :2].T.contiguous(), pack_lut(lut))
         input_grad.hits = hits
-        return FFN.apply(y, *params, x, gate, *tables[x.device], input_grad, plan)
+        result = FFN.apply(y, *params, x, gate, *tables[x.device], input_grad, plan)
+        if "projection" in plan and plan["pair"] and plan["projection"].mode in ("fp8", "direct-mm", "direct-wide", "direct-route"):
+            hits["ffn_paired"] -= plan["projection"].stats.get("up", plan["projection"].stats["accepted"]) - before
+        return result
 
     return call

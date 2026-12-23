@@ -1,6 +1,7 @@
 """Group Q/K/V input gradients without reassociating BF16 sums."""
 
 import torch
+from .direct_mm import wide_mm
 
 from .rank32 import expand
 from .skin_epilogue import project, square, square_config
@@ -12,6 +13,12 @@ class QKV(torch.autograd.Function):
         ctx.scale = plan["scale"]
         ctx.reverse = plan["chain"]
         a = x[0]
+        ctx.wide = plan.get('wide')
+        ctx.bank = plan.get('bank')
+        ctx.layers = plan.get('layers')
+        packed = ctx.bank.pack(a) if ctx.bank else None
+        route = plan.get('route')
+        shared = []
         ys = []
         saved = [x]
         # Compute all three LoRA inputs at once. Keep weight gradients separate:
@@ -21,7 +28,16 @@ class QKV(torch.autograd.Function):
         for i in range(3):
             wt, d, u = params[i * 3 : i * 3 + 3]
             h = hidden[i].contiguous()
-            if plan["square"]:
+            routed = route.direct(a, wt, route.stats, 'qkv'[i], shared) if route else None
+            if routed is not None:
+                y = expand(routed, h, u, True, scale=ctx.scale)
+            elif ctx.wide:
+                base = wide_mm(ctx.wide, a, wt, 'qkv'[i])
+                y = expand(base, h, u, True, scale=ctx.scale)
+            elif ctx.bank:
+                y = expand(ctx.bank.mm(ctx.layers[i], a, packed=packed), h, u, True, scale=ctx.scale,
+                           gains=ctx.bank.gain(ctx.layers[i]))
+            elif plan["square"]:
                 y = square(a, wt, h, u, True, scale=ctx.scale)
             elif plan["expand"]:
                 y = expand(a @ wt, h, u, True, scale=ctx.scale)
@@ -42,16 +58,30 @@ class QKV(torch.autograd.Function):
         for i in (2, 1, 0):
             wt, d, u, h = values[i * 4 : i * 4 + 4]
             g = dys[i].reshape(-1, 3072).contiguous()
-            z = g if ctx.scale == 1 else g * ctx.scale
+            packed = None
+            if ctx.bank and ctx.bank.fuse_pack:
+                z, packed = ctx.bank.gradient(g, ctx.scale)
+            else:
+                z = g if ctx.scale == 1 else g * ctx.scale
             du = z.T @ h
             dh = z @ u
             # Keep the original V, K, Q addition order and the two BF16 rounding points.
             grads[0:0] = [None, dh.T @ a, du]
             if ctx.reverse:
                 acc = project(g, wt.T, dh, d, False, acc, None, square_config(g, False, chain=True, rank=dh.size(1)))
+            elif ctx.bank and ctx.bank.calibrate:
+                base = ctx.bank.mm(ctx.layers[i], g, True, packed=packed)
+                del packed
+                acc = expand(base, dh, d, False, previous=acc)
+                stats = ctx.bank.stats
+                stats['fused_qkv_dx'] = stats.get('fused_qkv_dx', 0) + 1
             else:
                 low = dh @ d
-                acc = (low if acc is None else acc + low) + (g @ wt.T)
+                if ctx.wide:
+                    base = wide_mm(ctx.wide, g, wt.T, 'qkv'[i] + '_dx')
+                else:
+                    base = ctx.bank.mm(ctx.layers[i], g, True) if ctx.bank else g @ wt.T
+                acc = (low if acc is None else acc + low) + base
         return acc.unsqueeze(0), None, *grads
 
 
@@ -84,4 +114,6 @@ def group(b, x, hits, plan):
     hits["chain_dx"] += int(plan["chain"])
     hits["square_qkv"] += 3 * int(plan["square"])
     hits["expanded_qkv"] += 3 * int(not plan["square"] and plan["expand"])
+    if plan.get('bank'):
+        plan = dict(plan, layers=(b.proj.q, b.proj.k, b.proj.v))
     return QKV.apply(x, plan, *params)

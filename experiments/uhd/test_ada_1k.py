@@ -21,6 +21,14 @@ def options(*extra):
 
 
 class TestAda(unittest.TestCase):
+    def test_lossy(self):
+        self.assertIsNone(options("--blackwell").gb206)
+        for rank in (8, 32, 37, 64):
+            a = options("--blackwell", "--gb206", "linear8-pack", "--rank", str(rank))
+            self.assertEqual((a.gb206, a.rank), ("linear8-pack", rank))
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            options("--ada-1k", "--gb206", "linear8-pack")
+
     def test_default_unchanged(self):
         with patch.dict(os.environ, {}, clear=True):
             a = options()

@@ -13,6 +13,7 @@ PROFILES = {
     "stock": "LoRA   ·   Stock",
     "ada": "LoRA   ·   Ada Boost",
     "blackwell": "LoRA   ·   Blackwell Boost",
+    "blackwell_pack": "LoRA   ·   Blackwell 손실 가속 (MXFP8)",
     "cache": "Full DiT   ·   캐시 만들기",
     "full": "Full DiT   ·   파인튜닝",
 }
@@ -156,13 +157,13 @@ class Job:
             raise ValueError("Rank와 Alpha는 양수여야 합니다.")
         if self.profile != "cache" and self.limit <= 0:
             raise ValueError("VRAM 한도를 확인하세요.")
-        if self.profile in ("ada", "blackwell") and self.ram < 256:
+        if self.profile in ("ada", "blackwell", "blackwell_pack") and self.ram < 256:
             raise ValueError("중간값 RAM은 최소 256 MiB입니다.")
-        if self.profile in ("ada", "blackwell") and not 0 <= self.reserve < self.limit:
+        if self.profile in ("ada", "blackwell", "blackwell_pack") and not 0 <= self.reserve < self.limit:
             raise ValueError("추가 여유분은 0 이상, VRAM 한도 미만으로 입력하세요.")
         if not (self.cwd / ".runtime/revision").is_file():
             raise ValueError(f"{self.cwd} 폴더에서 먼저 python bootstrap.py를 실행하세요.")
-        if self.profile in ("ada", "blackwell"):
+        if self.profile in ("ada", "blackwell", "blackwell_pack"):
             for name in ("kv.so", "ada_dstream.so"):
                 if not (UHD / "rs_moss/build" / name).is_file():
                     raise ValueError(f"{name} 빌드가 필요합니다. experiments/uhd/ADA.md를 확인하세요.")
@@ -175,11 +176,11 @@ class Job:
                    MKL_NUM_THREADS="3", TOKENIZERS_PARALLELISM="false", WANDB_DISABLED="true")
         env.pop("PYTHONPATH", None)
         env.pop("PYTHONHOME", None)
-        if sys.platform == "linux" and self.profile == "full":
+        if sys.platform == "linux" and self.profile in ("full", "blackwell_pack"):
             env.setdefault("PYTORCH_ALLOC_CONF", "expandable_segments:True")
         if self.cwd == UHD:
             env.update(MOSS_LIMIT=str(self.limit), MOSS_SWAP="32" if self.profile == "stock" else "18")
-        if self.profile in ("ada", "blackwell"):
+        if self.profile in ("ada", "blackwell", "blackwell_pack"):
             env.update(MOSS_RAM=str(self.ram), MOSS_STATS="1", MOSS_LAYOUT_RESERVE_MIB=str(self.reserve))
         return env
 
@@ -208,7 +209,8 @@ class Job:
                           "--fused", "--parallel", "--pipeline"]
         cmd += ["--rank", str(self.rank), "--alpha", str(self.alpha), "--mode"]
         return cmd + {"stock": ["stock"], "ada": ["boost", "--ada-1k"],
-                      "blackwell": ["boost", "--blackwell"]}[self.profile]
+                      "blackwell": ["boost", "--blackwell"],
+                      "blackwell_pack": ["boost", "--blackwell", "--gb206", "linear8-pack"]}[self.profile]
 
     def prepare(self):
         self.validate()

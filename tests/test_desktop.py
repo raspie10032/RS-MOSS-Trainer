@@ -56,7 +56,7 @@ class JobTests(unittest.TestCase):
             j.prepare()
 
     def test_profiles(self):
-        for profile in ("ada", "blackwell", "cache", "full"):
+        for profile in ("ada", "blackwell", "blackwell_pack", "cache", "full"):
             j = replace(self.job, profile=profile)
             if profile == "cache":
                 j.validate(platform="win32")
@@ -70,13 +70,16 @@ class JobTests(unittest.TestCase):
             self.assertNotIn("MOSS_CACHED", env)
             self.assertNotIn("PYTHONPATH", env)
             self.assertEqual(env["CUDA_VISIBLE_DEVICES"], "1")
-            if profile in ("ada", "blackwell"):
+            if profile in ("ada", "blackwell", "blackwell_pack"):
                 self.assertIn("--ada-1k" if profile == "ada" else "--blackwell", args)
                 self.assertEqual(args[args.index("--alpha")+1], "24.5")
                 self.assertEqual(env["MOSS_RAM"], "13312")
             if profile == "cache":
                 self.assertNotIn("--dit", args)
                 self.assertNotIn("--save-state", args)
+            self.assertEqual("linear8-pack" in args, profile == "blackwell_pack")
+            if profile == "blackwell_pack":
+                self.assertIn("PYTORCH_ALLOC_CONF", env)
             if profile == "full":
                 self.assertNotIn("--rank", args)
                 self.assertIn("--pipeline", args)
@@ -145,7 +148,7 @@ class WindowTests(unittest.TestCase):
                 w.tabs.setCurrentIndex(tab)
                 job = w.job()
                 self.assertEqual(job.dataset, self.job.dataset)
-                self.assertEqual(job.reserve, 2048 if key in ("ada", "blackwell") else 0)
+                self.assertEqual(job.reserve, 2048 if key in ("ada", "blackwell", "blackwell_pack") else 0)
                 self.assertEqual(job.epochs, 1 if key == "cache" else 10)
                 self.assertEqual(job.alpha, 32 if key in ("cache", "full") else 24.5)
                 self.assertEqual(job.dit, "" if key == "cache" else self.job.dit)

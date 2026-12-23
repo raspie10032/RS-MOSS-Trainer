@@ -1,5 +1,7 @@
 # RTX 5060 Ti에서 MOSS-Image Base LoRA 학습하기
 
+[Blackwell 손실 가속(MXFP8)](MXFP8.md)은 별도 선택 옵션입니다. 아래는 기본 Blackwell Boost의 설명입니다.
+
 `--blackwell`은 NVIDIA SM 12.0 전용 실험 옵션입니다. RTX 5060 Ti 16GB 한 장에서 확인했습니다. RTX 5090 등 다른 카드의 동작과 성능은 검증하지 않았습니다. [Ada SM 8.9](ADA.md)는 `--ada-1k`를 사용하세요.
 
 ## 공개 코드로 비교한 결과

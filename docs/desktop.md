@@ -1,5 +1,7 @@
 # RS MOSS 학습기 GUI
 
+Linux 소스판에서 [Blackwell 손실 가속(MXFP8)](../experiments/uhd/MXFP8.md)을 선택할 수 있습니다. 양자화로 학습 결과가 달라집니다.
+
 저장소 루트에서 실행합니다. GUI는 PySide6로 동작하며 학습은 선택한 Python의 별도 프로세스에서 진행합니다. 학습용으로 BF16을 지원하는 NVIDIA GPU 한 장이 필요합니다.
 
 | 실행 환경 | 순정 LoRA · 캐시 생성 | Ada · Blackwell · 전체 DiT |

@@ -4,7 +4,7 @@ umask 077
 cd "$(dirname "$0")"
 mkdir -p logs results
 gpu=$1; size=$2; opt=$3; swaps=$4; label=$5; shift 5
-[[ "$gpu" =~ ^[01]$ && "$size" =~ ^(square|uhd|square_tiled|uhd_tiled|mixed|mix1k|lengths|transitions|captions|context|boundary|custom|small)$ && "$label" =~ ^[a-z0-9_]+$ && "$swaps" =~ ^[0-9]+$ ]]
+[[ "$gpu" =~ ^[0-9]+$ && "$size" =~ ^(square|uhd|square_tiled|uhd_tiled|mixed|mix1k|lengths|transitions|captions|context|boundary|custom|small)$ && "$label" =~ ^[a-z0-9_]+$ && "$swaps" =~ ^[0-9]+$ ]]
 exec 9<run.sh
 flock -w 1500 9 || exit 2
 export CUDA_VISIBLE_DEVICES=$(nvidia-smi -i "$gpu" --query-gpu=uuid --format=csv,noheader)

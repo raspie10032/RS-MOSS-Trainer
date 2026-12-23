@@ -2,9 +2,9 @@
 Each saved projection weight refers to its block, never to a recycled ring slot.
 """
 
+import os
 from contextlib import ExitStack, contextmanager
 from functools import partial
-import os
 
 import torch
 
@@ -22,6 +22,7 @@ MiB = 1 << 20
 class Slot:
     def __init__(self, source, host=None):
         self.host = host
+        self.packet_size = 0
         self.shape, self.stride = source.shape, source.stride()
         self.x = None if host is not None else source.detach()
 
@@ -59,6 +60,7 @@ class Derived:
 
 class Graph:
     def __init__(self, device, hits, weights, rank, scale):
+        self.bank = None
         self.rank, self.scale = rank, scale
         self.hits = hits
         self.weights = weights
@@ -82,13 +84,12 @@ class Graph:
         self.plans = {}
         self.plan = None
         self.tail = 1
-        self.chunk = 8 * MiB if self.blackwell else 0
-        bw_copy.limit_weights(weights, self.chunk)
-        self.limit = self.replay.cap
-        # Extra slack for allocator fragmentation when bucket shapes change.
         self.layout_reserve = int(os.getenv("MOSS_LAYOUT_RESERVE_MIB", "0")) * MiB
         if self.layout_reserve < 0:
             raise ValueError("MOSS_LAYOUT_RESERVE_MIB must be nonnegative")
+        self.chunk = 8 * MiB if self.blackwell else 0
+        bw_copy.limit_weights(weights, self.chunk)
+        self.limit = self.replay.cap
         self.reset()
 
     def reset(self):
@@ -111,14 +112,25 @@ class Graph:
             slot = Slot(t)
             self.row["local_bytes"] += t.nbytes
         else:
-            dest = tuple(s.view(torch.bfloat16) for s in self.replay.slices(t.nbytes))
-            self.row["page_crossings"] += len(dest) - 1
-            slot = Slot(t, dest)
+            compress = self.spill8 and (self.projection.request != 'ffn-spill8' or t.shape[-1] == 16384)
+            if compress and self.projection.bad is None:
+                self.projection.bad = torch.zeros((), device=t.device, dtype=torch.int32)
             self.out.wait_stream(self.main)
             with torch.no_grad(), torch.cuda.stream(self.out):
-                slot.copy_parts(t, restore=False, limit=self.chunk)
+                # Short-lived packets stay on the DMA stream so they reuse
+                # the same allocation instead of fragmenting the model heap.
+                wire = t
+                if compress:
+                    from .spill8 import pack
+                    wire = pack(t, self.projection.bad)
+                dest = tuple(s.view(torch.bfloat16) for s in self.replay.slices(wire.nbytes))
+                self.row["page_crossings"] += len(dest) - 1
+                slot = Slot(t, dest)
+                if compress:
+                    slot.packet_size = wire.numel()
+                slot.copy_parts(wire, restore=False, limit=self.chunk)
                 done = self.out.record_event()
-            self.row["a_sent"] += t.nbytes
+            self.row["a_sent"] += wire.nbytes
             self.row["a_raw"] += t.nbytes
             self.row["a_calls"] += 1
             # Back-pressure bounds outstanding D2H tensors on the main allocator.
@@ -148,7 +160,7 @@ class Graph:
             return obj
         if isinstance(obj, torch.nn.Module):
             w = obj.weight
-            if w.device != self.device:
+            if self.bank is None and w.device != self.device:
                 raise RuntimeError("missing frozen weight")
             return w.T
         slot, shape, stride = obj
@@ -169,12 +181,18 @@ class Graph:
         self.back.wait_stream(self.main)
         for s in self.slots[i]:
             if s.host is not None:
-                s.x = torch.empty_strided(
-                    s.shape, s.stride, device=self.device, dtype=torch.bfloat16
-                )
+                s.x = torch.empty_strided(s.shape, s.stride, device=self.device, dtype=torch.bfloat16)
                 with torch.cuda.stream(self.back):
-                    s.copy_parts(s.x, restore=True, limit=self.chunk)
-                self.row["returned"] += s.x.nbytes
+                    if s.packet_size:
+                        from .spill8 import unpack
+                        packet = torch.empty(s.packet_size, device=self.device, dtype=torch.bfloat16)
+                        s.copy_parts(packet, restore=True, limit=self.chunk)
+                        unpack(packet, s.shape, s.stride, out=s.x)
+                        self.row["returned"] += packet.nbytes
+                        del packet
+                    else:
+                        s.copy_parts(s.x, restore=True, limit=self.chunk)
+                        self.row["returned"] += s.x.nbytes
         self.ready[i] = self.back.record_event()
 
     def backward(self, i, grad):
@@ -182,6 +200,10 @@ class Graph:
             raise RuntimeError("unexpected backward schedule")
         self.active = i
         if i == 41:
+            if self.bank is not None:
+                self.bank.direction(True)
+            if self.plan is not None and self.plan.get("projection") is not None:
+                self.plan["projection"].check_inputs()
             self.back.wait_stream(self.out)
             for j in range(i, max(-1, i - self.ahead - 1), -1):
                 self.fetch(j)
@@ -199,6 +221,10 @@ class Graph:
         ceiling = int(total * torch.cuda.get_per_process_memory_fraction(self.device))
         budget = min(ceiling, free + torch.cuda.memory_reserved(self.device))
         budget -= torch.cuda.memory_allocated(self.device)
+        budget -= self.layout_reserve
+        if self.bank is not None and self.rank % 32:
+            # Native SiTU backward and non-aligned LoRA GEMMs need separate temporaries.
+            budget -= 1024 * MiB
         # Before the first update AdamW moments and optimizer buffers do not
         # exist yet. Include them to avoid overcommitting a cold allocator.
         if self.hits["checkpoint_pass"] == 0:
@@ -216,7 +242,9 @@ class Graph:
             budget -= n * 16384 * 2
         reserve = max(self.replay.guard, 10 << 30)
         host = min(self.limit, len(self.pool) * layout.PAGE + max(0, staging.available() - reserve))
-        decision = layout.layout(n, budget - self.layout_reserve, host)
+        if getattr(self, 'projection', None) is not None:
+            budget = self.projection.reserve(n, budget, host, layout.layout, prefer_activations=True)
+        decision = layout.layout(n, budget, host)
         self.local, self.extra = decision if decision is not None else (None, 0)
         if self.local is not None and n not in self.plans:
             from triton.errors import TritonError
@@ -232,6 +260,10 @@ class Graph:
                 self.local = None
         self.row.update(local=self.local, available_MiB=budget // MiB)
         self.plan = None
+        if self.bank is not None:
+            if self.local is None:
+                raise ValueError('Prepared MXFP8 requires enough memory for a single pass')
+            self.bank.direction(False)
         if self.local is None:
             self.replay.out.wait_stream(self.back)
             self.replay.row = self.row
@@ -242,8 +274,29 @@ class Graph:
         self.hits["checkpoint_pass"] += 1
         self.replay.cursor = 0
         self.replay.budget = host
+        if getattr(self, "projection", None) is not None and (self.bank is not None or 2048 <= n <= 8192):
+            self.extra = layout.fill_spare(n, budget, self.local, self.extra)
+        self.spill8 = (getattr(getattr(self, 'projection', None), 'transport8', False)
+                       and self.blackwell and 2048 <= n <= 8192)
+        if self.spill8:
+            self.row['activation_format'] = 'int8-g64'
         self.row.update(page_crossings=0, extra_local=self.extra)
         self.plan = self.plans[n]
+        if getattr(self, 'projection', None) is not None:
+            self.plan = dict(self.plan, projection=self.projection)
+            if self.projection.request == 'direct-route':
+                self.plan.update(route=self.projection)
+            if self.projection.request == 'direct-wide':
+                # Expose the base products otherwise hidden inside fused epilogues.
+                self.plan.update(wide=self.projection, square=False, chain=False, reverse=False, dx=False)
+            if self.bank is not None:
+                if self.bank.fuse_pack:
+                    if not self.plan.get('bw_situ'):
+                        self.bank.stats['native_situ'] = True
+                        self.plan.update(dd=False, dp=False, du=False)
+                    # Only the validated SiTU Jacobian also emits the packed dY.
+                    self.plan['bw_reduce'] = False
+                self.plan.update(bank=self.bank, pair=self.projection.request in ('linear8', 'linear8-cal', 'linear8-pack'), square=False, chain=False, reverse=False, dx=False)
         if self.blackwell:
             self.row["h2d_fifo"] = self.back is self.weights.engine.copy_stream
             self.row["bw_reduce"] = self.plan.get("bw_reduce", False)
@@ -266,6 +319,8 @@ class Graph:
             )
         if i == 0:
             self.prepare(x.size(1))
+            if self.bank is not None:
+                x.register_hook(self.bank.finish)
         if self.n != x.size(1):
             raise ValueError("sequence length changed within a single model call")
         if self.plan is None:
@@ -304,11 +359,13 @@ class Graph:
         elif self.replay.cursor != self.row["a_sent"]:
             raise RuntimeError("unbalanced pinned storage")
         self.stats = dict(self.row, allocated=len(self.pool) * layout.PAGE)
+        if getattr(self, "projection", None) is not None:
+            self.stats["gb206"] = self.projection.stats.copy()
         self.reset()
 
 
 @contextmanager
-def activate(model, *, split):
+def activate(model, *, split, projection=None):
     from rs_moss import routing
 
     from . import cached, ffn, joint, rank32
@@ -331,7 +388,18 @@ def activate(model, *, split):
         stack.callback(weights.engine.sync)
         owner = model.layers[0].proj.q.forward.args[1].__self__
         graph = Graph(model.device, hits, weights, owner.lora_down.out_features, float(owner.scale))
+        graph.projection = projection
         stack.callback(graph.close)
+        if projection is not None and projection.request in ('matrix8', 'linear8', 'linear8-cal', 'linear8-pack'):
+            from .matrix206 import MatrixBank
+            graph.bank = MatrixBank(graph)
+            if graph.bank.fuse_pack:
+                # MatrixBank.send and activation copies share this DMA bound.
+                graph.chunk = 16 * MiB
+                graph.row["chunk"] = graph.chunk
+            stack.callback(graph.bank.close)
+            with torch.autocast('cuda', enabled=False):
+                graph.bank.prepare(model)
         graph.counters = hits
 
         def variant(kernel, n, name):

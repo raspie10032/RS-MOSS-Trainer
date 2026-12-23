@@ -1,6 +1,7 @@
 """MOSS single-pass experiment. BF16 rounding *before* each addition is intentional."""
 
 import torch
+from .direct_mm import wide_mm
 import triton
 import triton.language as tl
 
@@ -29,6 +30,8 @@ def _expand_add(
     A,
     W,
     BASE,
+    GAINS,
+    PREVIOUS,
     OUT,
     SKIP,
     GATE,
@@ -47,6 +50,11 @@ def _expand_add(
     delta = adapter_dot(A, W, i, j, m, N, TRANS, R)
     if TRANS and SCALE != 1.0:
         delta = (delta * SCALE).to(tl.bfloat16).to(tl.float32)
+    if GAINS is not None:
+        acc = acc.to(tl.float32) * tl.load(GAINS + j)[None, :]
+    if PREVIOUS is not None:
+        prev = tl.load(PREVIOUS + ix, i[:, None] < m, 0.)
+        delta = (prev.to(tl.float32) + delta).to(tl.bfloat16).to(tl.float32)
     v = (acc.to(tl.float32) + delta).to(tl.bfloat16)
     if GATE is not None:
         skip = tl.load(SKIP + ix, i[:, None] < m, other=0.0)
@@ -56,7 +64,7 @@ def _expand_add(
     tl.store(OUT + ix, v, i[:, None] < m)
 
 
-def expand(base, a, w, trans, skip=None, gate=None, tile=(64, 128, 4), *, fused=True, scale=1.0):
+def expand(base, a, w, trans, skip=None, gate=None, tile=(64, 128, 4), *, fused=True, scale=1.0, gains=None, previous=None):
     m, n = base.shape
     r = a.size(1)
     bm, bn, nw = tile
@@ -76,12 +84,22 @@ def expand(base, a, w, trans, skip=None, gate=None, tile=(64, 128, 4), *, fused=
         raise ValueError("unsupported adapter projection")
     if gate is not None and (gate.shape != (1, n) or skip.shape != (1, m, n) or gate.requires_grad):
         raise ValueError("expected frozen gate")
+    if gains is not None and (gains.shape != (n,) or gains.device != base.device
+                              or gains.dtype != torch.float32 or not gains.is_contiguous()):
+        raise ValueError('invalid projection gains')
+    if previous is not None and (previous.shape != base.shape or previous.device != base.device
+                                 or previous.dtype != base.dtype or not previous.is_contiguous()):
+        raise ValueError('invalid previous gradient')
     if not fused:
+        if gains is not None:
+            base = base.float() * gains
         delta = a @ (w.T if trans else w)
-        y = base + (delta * scale if trans and scale != 1 else delta)
+        if previous is not None:
+            delta = previous + delta
+        y = (base + (delta * scale if trans and scale != 1 else delta)).bfloat16()
         return y if gate is None else skip[0] + y * gate
     _expand_add[(triton.cdiv(m, bm), n // bn)](
-        a, w, base, base, skip, gate, m, n, trans, r, float(scale), bm, bn, num_warps=nw, enable_fp_fusion=False
+        a, w, base, gains, previous, base, skip, gate, m, n, trans, r, float(scale), bm, bn, num_warps=nw, enable_fp_fusion=False
     )
     return base
 
@@ -90,20 +108,32 @@ class Linear(torch.autograd.Function):
     @staticmethod
     def forward(ctx, x, wt, d, u, skip, gate, second, plan):
         ctx.scale = plan["scale"]
+        ctx.wide = plan.get('wide')
+        ctx.bank = plan.get('bank')
+        ctx.layer = plan.get('layer')
         ctx.shared = second is not None
         a = x.flatten(0, 1)
         eligible = gate is not None and wt.shape == (3072, 3072) and not ctx.shared
         ctx.fused = eligible and plan["reverse"]
         ctx.expand_dx = plan["expand_dx"]
-        if eligible and plan["square"]:
+        route = plan.get('route')
+        routed = route.direct(a, wt, route.stats, 'out') if route and eligible else None
+        if routed is not None:
+            h = a @ d.T
+            y = expand(routed, h, u, True, skip, gate, fused=plan["expand"], scale=ctx.scale)
+        elif eligible and plan["square"]:
             from .skin_epilogue import square
 
             h = a @ d.T
             y = square(a, wt, h, u, True, skip, gate, scale=ctx.scale)
         else:
-            y = mm(a, wt)
+            if ctx.wide:
+                y = wide_mm(ctx.wide, a, wt, 'out' if eligible else 'linear')
+            else:
+                y = ctx.bank.mm(ctx.layer, a) if ctx.bank else mm(a, wt)
             h = a @ d.T
-            y = expand(y, h, u, True, skip, gate, fused=plan["expand"], scale=ctx.scale)
+            y = expand(y, h, u, True, skip, gate, fused=plan["expand"], scale=ctx.scale,
+                       gains=ctx.bank.gain(ctx.layer) if ctx.bank else None)
         ctx.save_for_backward(x, wt, d, u, h, gate)
         return y.unsqueeze(0)
 
@@ -112,23 +142,32 @@ class Linear(torch.autograd.Function):
     def backward(ctx, dy):
         x, wt, d, u, h, gate = ctx.saved_tensors
         g = dy.flatten(0, 1).contiguous()
-        if gate is not None:
-            g = g * gate
         a = x.flatten(0, 1)
-        z = g if ctx.scale == 1 else g * ctx.scale
+        packed = None
+        if ctx.bank and ctx.bank.fuse_pack:
+            z, packed = ctx.bank.gradient(g, ctx.scale, gate)
+        else:
+            if gate is not None:
+                g = g * gate
+            z = g if ctx.scale == 1 else g * ctx.scale
         du = z.T @ h
         dh = z @ u
         dd = dh.T @ a
         if ctx.shared:
             # V -> K -> Q. Deposit the two contributions separately into autograd's
             # accumulator for K and Q (LoRA first, then the frozen base).
-            return (dh @ d).unsqueeze(0), None, dd, du, None, None, (mm(g, wt.T)).unsqueeze(0), None
+            base = wide_mm(ctx.wide, g, wt.T, 'linear_dx') if ctx.wide else mm(g, wt.T)
+            return (dh @ d).unsqueeze(0), None, dd, du, None, None, base.unsqueeze(0), None
         if ctx.fused:
             from .skin_epilogue import square
 
             dx = square(g, wt.T, dh, d, False)
         else:
-            dx = expand(mm(g, wt.T), dh, d, False, fused=ctx.expand_dx)
+            if ctx.wide:
+                base = wide_mm(ctx.wide, g, wt.T, 'out_dx' if gate is not None else 'linear_dx')
+            else:
+                base = ctx.bank.mm(ctx.layer, g, True, packed=packed) if ctx.bank else mm(g, wt.T)
+            dx = expand(base, dh, d, False, fused=ctx.expand_dx)
         return dx.unsqueeze(0), None, dd, du, dy if gate is not None else None, None, None, None
 
 
@@ -157,6 +196,8 @@ def install(layer, original, x, residual_pair=None, *, hits, plan, shared=False)
     if gate is not None and layer.weight.shape == (3072, 3072) and not shared:
         hits["square_out"] += int(plan["square"])
         hits["square_out_dx"] += int(plan["reverse"])
+    if plan.get('bank'):
+        plan = dict(plan, layer=layer)
     return Linear.apply(
         x,
         layer.weight.T,

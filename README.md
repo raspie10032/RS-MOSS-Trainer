@@ -14,6 +14,7 @@ Linux에서 순정 LoRA, Ada Boost, Blackwell Boost, 전체 DiT 캐시 생성과
 |---|---|---|
 | 기본 LoRA · 순정과 가속 비교 | [설치와 실행](docs/guide.md) · [실측](benchmarks/README.md) | LoRA |
 | Ada · Blackwell 가변 입력 LoRA | [Ada](experiments/uhd/ADA.md) · [Blackwell](experiments/uhd/BLACKWELL.md) | LoRA |
+| Blackwell 손실 가속 · MXFP8 | [소스판 설치와 200스텝 비교](experiments/uhd/MXFP8.md) | LoRA · 양자화로 학습 결과가 달라집니다 |
 | 4K · 저메모리 LoRA | [UHD 실행 가이드](experiments/uhd/RUN.md) | LoRA |
 | 전체 파인튜닝 · 실험판 | [실행과 재개](finetune/README.md) · [50스텝 검증](benchmarks/ft50/README.md) | 독립 BF16 DiT |
 | 다른 학습기에 FP32 마스터 전송 적용 | [master_stream API](finetune/master_stream/README.md) | Python 모듈 |
