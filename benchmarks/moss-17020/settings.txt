@@ -1,0 +1,9 @@
+RS-MOSS-32R16A-T
+Training: MOSS Image Base BF16, RTX 5060 Ti 16GB, Blackwell linear8-dense, 1024 buckets, batch 1, rank 32, alpha 16, AdamW constant 1e-5, seed 42
+Inference: RTX 4070 Ti SUPER, moss_image_minimal_inference.py, MOSS Image Base BF16, flux2-vae, Qwen3.5 9B INT8 ConvRot, 832x1216, 30 steps
+All versions use the same trigger and per-scene seed. See prompts.txt.
+Negative prompt: low quality, blurry, text, watermark, nude, nsfw
+base = no LoRA
+e5 = epoch 5, step 8510, multiplier 1.0
+final = epoch 10, step 17020, multiplier 1.0
+epochs.csv uses elapsed seconds shown on the training progress bar. Uses final progress line including save at the end, excluding preparation. avr_loss is rounded as displayed at epoch boundaries.
