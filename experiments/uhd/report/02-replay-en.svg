@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1584" viewBox="0 0 1120 1584" role="img" aria-label="MOSS 4K · Activation compression and split backpropagation"><title>MOSS 4K · Activation compression and split backpropagation</title><desc>Lossless compression stores block inputs, pre-FFN states and selected attention outputs. The FFN backward pass finishes before attention starts.</desc>
+<rect x="0" y="0" width="1120" height="1584" rx="0" fill="#fbfcf9" stroke="none" stroke-width="1"/>
+<path d="M70 47h8l-6 21h-8Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#102b34" />
+<path d="M82 47h8l-6 21h-8Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#102b34" />
+<path d="M94 47h8l-6 21h-8Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#006e5b" />
+<path d="M106 47h8l-6 21h-8Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#39b694" />
+<text x="130" y="65" fill="#102b34" font-family="Lato, Arial, Noto Sans CJK KR, sans-serif" font-size="19.0" font-weight="800" text-anchor="start" letter-spacing="1.2" data-max="420" style="font-variant-numeric:tabular-nums">RS    /    MOSS–IMAGE     +     LoRA</text>
+<text x="1056" y="65" fill="#536b72" font-family="Fira Code, Consolas, monospace" font-size="18.0" font-weight="600" text-anchor="end" letter-spacing="-0.4" data-max="480" style="font-variant-numeric:tabular-nums">2026.12.17     /     ACTIVATIONS     /     02</text>
+<path d="M64 89 L1056 89" fill="none" stroke="#102b34" stroke-width="2" stroke-dasharray="none"/>
+<text x="64" y="169" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="54.0" font-weight="900" text-anchor="start" letter-spacing="-2" data-max="992" style="font-variant-numeric:tabular-nums">Why split the backward pass?</text>
+<text x="64" y="221" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="24.0" font-weight="500" text-anchor="start" letter-spacing="-0.4" data-max="992" style="font-variant-numeric:tabular-nums">FFN and attention buffers spend less time in VRAM together.</text>
+<path d="M64 1515 L1056 1515" fill="none" stroke="#d4dfdf" stroke-width="2" stroke-dasharray="none"/>
+<text x="64" y="1551" fill="#536b72" font-family="Lato, Arial, Noto Sans CJK KR, sans-serif" font-size="18.0" font-weight="750" text-anchor="start" letter-spacing="0.55" data-max="840" style="font-variant-numeric:tabular-nums">RTX 4070 Ti SUPER  ·  16,384 MiB     /     3840 × 2160     /     BF16     /     RANK 32</text>
+<text x="1056" y="1551" fill="#006e5b" font-family="Fira Code, Consolas, monospace" font-size="19.0" font-weight="600" text-anchor="end" letter-spacing="-0.4" data-max="130" style="font-variant-numeric:tabular-nums">02   /   04</text>
+<text x="64" y="302" fill="#006e5b" font-family="Fira Code, Consolas, monospace" font-size="18.0" font-weight="650" text-anchor="start" letter-spacing="0.45" data-max="992" style="font-variant-numeric:tabular-nums">01</text>
+<text x="117" y="303" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="30.0" font-weight="800" text-anchor="start" letter-spacing="-0.4" data-max="690" style="font-variant-numeric:tabular-nums">Saving and restoring one block</text>
+<text x="1056" y="303" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="19.0" font-weight="550" text-anchor="end" letter-spacing="-0.4" data-max="375" style="font-variant-numeric:tabular-nums">7,168 MiB  ·  Activation RAM 13,312 MiB</text>
+<rect x="64" y="334" width="992" height="570" rx="12" fill="#edf3f2" stroke="none" stroke-width="1"/>
+<text x="89" y="379" fill="#006e5b" font-family="Fira Code, Consolas, monospace" font-size="18.0" font-weight="650" text-anchor="start" letter-spacing="0.45" data-max="967" style="font-variant-numeric:tabular-nums">GPU   /   FORWARD</text>
+<text x="1032" y="379" fill="#536b72" font-family="Lato, Arial, sans-serif" font-size="19.0" font-weight="600" text-anchor="end" letter-spacing="-0.4" data-max="520" style="font-variant-numeric:tabular-nums">Forward pass    ·    Left to right</text>
+<rect x="89" y="405" width="119" height="89" rx="8" fill="#dbf4e8" stroke="#8ec6b5" stroke-width="1.8"/>
+<text x="148.5" y="445.5" fill="#006e5b" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="105" style="font-variant-numeric:tabular-nums">Input X</text>
+<text x="148.5" y="473.5" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="103" style="font-variant-numeric:tabular-nums">Block start</text>
+<rect x="89" y="736" width="119" height="89" rx="8" fill="#ffffff" stroke="#d4dfdf" stroke-width="1.8"/>
+<text x="148.5" y="776.5" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="105" style="font-variant-numeric:tabular-nums">Input dX</text>
+<text x="148.5" y="804.5" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="103" style="font-variant-numeric:tabular-nums">Pass back</text>
+<path d="M214 449 L236 449" fill="none" stroke="#102b34" stroke-width="2.8" stroke-dasharray="none"/>
+<path d="M244 449l-10.8 -5.76l0 11.52Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#102b34" />
+<path d="M244 780 L222 780" fill="none" stroke="#2457ab" stroke-width="2.8" stroke-dasharray="none"/>
+<path d="M214 780l10.8 5.759999999999999l-1.410793112617751e-15 -11.52Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#2457ab" />
+<rect x="250" y="405" width="204" height="89" rx="8" fill="#ffffff" stroke="#d4dfdf" stroke-width="1.8"/>
+<text x="352" y="445.5" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="190" style="font-variant-numeric:tabular-nums">Attention</text>
+<text x="352" y="473.5" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="188" style="font-variant-numeric:tabular-nums">Compute Q, K, V</text>
+<rect x="250" y="736" width="204" height="89" rx="8" fill="#ffffff" stroke="#d4dfdf" stroke-width="1.8"/>
+<text x="352" y="776.5" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="190" style="font-variant-numeric:tabular-nums">Attention grad</text>
+<text x="352" y="804.5" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="188" style="font-variant-numeric:tabular-nums">Restart at X</text>
+<path d="M460 449 L481 449" fill="none" stroke="#102b34" stroke-width="2.8" stroke-dasharray="none"/>
+<path d="M489 449l-10.8 -5.76l0 11.52Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#102b34" />
+<path d="M489 780 L468 780" fill="none" stroke="#2457ab" stroke-width="2.8" stroke-dasharray="none"/>
+<path d="M460 780l10.8 5.759999999999999l-1.410793112617751e-15 -11.52Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#2457ab" />
+<rect x="495" y="405" width="198" height="89" rx="8" fill="#dbf4e8" stroke="#8ec6b5" stroke-width="1.8"/>
+<text x="594" y="445.5" fill="#006e5b" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="184" style="font-variant-numeric:tabular-nums">State M</text>
+<text x="594" y="473.5" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="182" style="font-variant-numeric:tabular-nums">After residual</text>
+<rect x="495" y="736" width="198" height="89" rx="8" fill="#e6eefc" stroke="#9eb8dd" stroke-width="1.8"/>
+<text x="594" y="776.5" fill="#2457ab" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="184" style="font-variant-numeric:tabular-nums">Free FFN buffers</text>
+<text x="594" y="804.5" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="182" style="font-variant-numeric:tabular-nums">Release VRAM</text>
+<path d="M699 449 L720 449" fill="none" stroke="#102b34" stroke-width="2.8" stroke-dasharray="none"/>
+<path d="M728 449l-10.8 -5.76l0 11.52Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#102b34" />
+<path d="M728 780 L707 780" fill="none" stroke="#2457ab" stroke-width="2.8" stroke-dasharray="none"/>
+<path d="M699 780l10.8 5.759999999999999l-1.410793112617751e-15 -11.52Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#2457ab" />
+<rect x="734" y="405" width="129" height="89" rx="8" fill="#ffffff" stroke="#d4dfdf" stroke-width="1.8"/>
+<text x="798.5" y="445.5" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="115" style="font-variant-numeric:tabular-nums">FFN</text>
+<text x="798.5" y="473.5" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="113" style="font-variant-numeric:tabular-nums">Feedforward</text>
+<rect x="734" y="736" width="129" height="89" rx="8" fill="#ffffff" stroke="#d4dfdf" stroke-width="1.8"/>
+<text x="798.5" y="776.5" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="115" style="font-variant-numeric:tabular-nums">FFN backward</text>
+<text x="798.5" y="804.5" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="113" style="font-variant-numeric:tabular-nums">Restart at M</text>
+<path d="M869 449 L889 449" fill="none" stroke="#102b34" stroke-width="2.8" stroke-dasharray="none"/>
+<path d="M897 449l-10.8 -5.76l0 11.52Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#102b34" />
+<path d="M897 780 L877 780" fill="none" stroke="#2457ab" stroke-width="2.8" stroke-dasharray="none"/>
+<path d="M869 780l10.8 5.759999999999999l-1.410793112617751e-15 -11.52Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#2457ab" />
+<rect x="903" y="405" width="128" height="89" rx="8" fill="#ffffff" stroke="#d4dfdf" stroke-width="1.8"/>
+<text x="967" y="445.5" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="114" style="font-variant-numeric:tabular-nums">Output Y</text>
+<text x="967" y="473.5" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="112" style="font-variant-numeric:tabular-nums">Block end</text>
+<rect x="903" y="736" width="128" height="89" rx="8" fill="#ffffff" stroke="#d4dfdf" stroke-width="1.8"/>
+<text x="967" y="776.5" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="114" style="font-variant-numeric:tabular-nums">Output dY</text>
+<text x="967" y="804.5" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="112" style="font-variant-numeric:tabular-nums">Gradient</text>
+<path d="M148.5 495 L148.5 546" fill="none" stroke="#006e5b" stroke-width="3" stroke-dasharray="none"/>
+<path d="M148.5 555l6.479999999999999 -12.15l-12.959999999999999 7.935711258474848e-16Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#006e5b" />
+<path d="M352 495 L352 546" fill="none" stroke="#006e5b" stroke-width="3" stroke-dasharray="none"/>
+<path d="M352 555l6.479999999999999 -12.15l-12.959999999999999 7.935711258474848e-16Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#006e5b" />
+<path d="M594 495 L594 546" fill="none" stroke="#006e5b" stroke-width="3" stroke-dasharray="none"/>
+<path d="M594 555l6.479999999999999 -12.15l-12.959999999999999 7.935711258474848e-16Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#006e5b" />
+<text x="698" y="533" fill="#006e5b" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="700" text-anchor="start" letter-spacing="-0.4" data-max="327" style="font-variant-numeric:tabular-nums">Lossless storage in RAM</text>
+<rect x="89" y="557" width="942" height="109" rx="8" fill="#102b34" stroke="none" stroke-width="1"/>
+<path d="M230 576 L230 647" fill="none" stroke="#3e5961" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M476 576 L476 647" fill="none" stroke="#3e5961" stroke-width="1.5" stroke-dasharray="none"/>
+<path d="M712 576 L712 647" fill="none" stroke="#3e5961" stroke-width="1.5" stroke-dasharray="none"/>
+<text x="156" y="597" fill="#d9e5e6" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="550" text-anchor="middle" letter-spacing="-0.4" data-max="110" style="font-variant-numeric:tabular-nums">X</text>
+<text x="156" y="642" fill="#74e7c0" font-family="Lato, Arial, sans-serif" font-size="29.0" font-weight="800" text-anchor="middle" letter-spacing="-0.4" data-max="110" style="font-variant-numeric:tabular-nums">42</text>
+<text x="352" y="597" fill="#d9e5e6" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="550" text-anchor="middle" letter-spacing="-0.4" data-max="203" style="font-variant-numeric:tabular-nums">Attention outputs</text>
+<text x="352" y="642" fill="#74e7c0" font-family="Lato, Arial, sans-serif" font-size="29.0" font-weight="800" text-anchor="middle" letter-spacing="-0.4" data-max="203" style="font-variant-numeric:tabular-nums">6</text>
+<text x="594" y="597" fill="#d9e5e6" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="550" text-anchor="middle" letter-spacing="-0.4" data-max="203" style="font-variant-numeric:tabular-nums">M</text>
+<text x="594" y="642" fill="#74e7c0" font-family="Lato, Arial, sans-serif" font-size="29.0" font-weight="800" text-anchor="middle" letter-spacing="-0.4" data-max="203" style="font-variant-numeric:tabular-nums">42</text>
+<text x="870" y="597" fill="#d9e5e6" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="550" text-anchor="middle" letter-spacing="-0.4" data-max="203" style="font-variant-numeric:tabular-nums">In RAM</text>
+<text x="870" y="642" fill="#74e7c0" font-family="Lato, Arial, sans-serif" font-size="29.0" font-weight="800" text-anchor="middle" letter-spacing="-0.4" data-max="203" style="font-variant-numeric:tabular-nums">90 total</text>
+<path d="M150 667 v33 H349" stroke="#2457ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M349 667 L349 700" fill="none" stroke="#2457ab" stroke-width="3" stroke-dasharray="none"/>
+<path d="M349 700 L349 723" fill="none" stroke="#2457ab" stroke-width="3" stroke-dasharray="none"/>
+<path d="M349 732l6.479999999999999 -12.15l-12.959999999999999 7.935711258474848e-16Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#2457ab" />
+<path d="M594 667 v33 H798" stroke="#2457ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M798 700 L798 723" fill="none" stroke="#2457ab" stroke-width="3" stroke-dasharray="none"/>
+<path d="M798 732l6.479999999999999 -12.15l-12.959999999999999 7.935711258474848e-16Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#2457ab" />
+<text x="402" y="707" fill="#2457ab" font-family="Lato, Arial, sans-serif" font-size="19.0" font-weight="700" text-anchor="start" letter-spacing="-0.4" data-max="176" style="font-variant-numeric:tabular-nums">Restore on demand</text>
+<text x="89" y="873" fill="#2457ab" font-family="Fira Code, Consolas, monospace" font-size="18.0" font-weight="650" text-anchor="start" letter-spacing="0.45" data-max="967" style="font-variant-numeric:tabular-nums">GPU   /   BACKWARD</text>
+<text x="1032" y="873" fill="#536b72" font-family="Lato, Arial, sans-serif" font-size="19.0" font-weight="600" text-anchor="end" letter-spacing="-0.4" data-max="520" style="font-variant-numeric:tabular-nums">Backward pass    ·    Right to left</text>
+<text x="64" y="947" fill="#536b72" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="500" text-anchor="start" letter-spacing="-0.4" data-max="992" style="font-variant-numeric:tabular-nums">All 42 blocks saved X and M. The trainer kept six attention outputs and recomputed the other 36.</text>
+<text x="64" y="982" fill="#536b72" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="500" text-anchor="start" letter-spacing="-0.4" data-max="992" style="font-variant-numeric:tabular-nums">FFN backprop needs no stored Q, K or V. Weights transfer in BF16.</text>
+<text x="64" y="1053" fill="#006e5b" font-family="Fira Code, Consolas, monospace" font-size="18.0" font-weight="650" text-anchor="start" letter-spacing="0.45" data-max="992" style="font-variant-numeric:tabular-nums">02</text>
+<text x="117" y="1054" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="30.0" font-weight="800" text-anchor="start" letter-spacing="-0.4" data-max="690" style="font-variant-numeric:tabular-nums">Compression keeps all split points in RAM</text>
+<text x="1056" y="1054" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="19.0" font-weight="550" text-anchor="end" letter-spacing="-0.4" data-max="375" style="font-variant-numeric:tabular-nums">Peak size of the same activations</text>
+<text x="64" y="1127" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="650" text-anchor="start" letter-spacing="-0.4" data-max="992" style="font-variant-numeric:tabular-nums">Original</text>
+<text x="64" y="1180" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="650" text-anchor="start" letter-spacing="-0.4" data-max="992" style="font-variant-numeric:tabular-nums">Compressed</text>
+<rect x="237" y="1102" width="625" height="31" rx="4" fill="#c1cfd2" stroke="none" stroke-width="1"/>
+<rect x="723.7248244696957" y="1102" width="138.2751755303043" height="31" rx="3" fill="#efae99" stroke="none" stroke-width="1"/>
+<rect x="237" y="1155" width="480.0551036427381" height="31" rx="4" fill="#006e5b" stroke="none" stroke-width="1"/>
+<path d="M723.7248244696957 1088 L723.7248244696957 1198" fill="none" stroke="#102b34" stroke-width="2.4" stroke-dasharray="5 4"/>
+<text x="733.7248244696957" y="1091" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="17.0" font-weight="650" text-anchor="start" letter-spacing="-0.4" data-max="165" style="font-variant-numeric:tabular-nums">13,312 MiB cap</text>
+<text x="1056" y="1127" fill="#102b34" font-family="Lato, Arial, Noto Sans CJK KR, sans-serif" font-size="24.0" font-weight="750" text-anchor="end" letter-spacing="-0.4" data-max="165" style="font-variant-numeric:tabular-nums">17,094 MiB</text>
+<text x="1056" y="1180" fill="#006e5b" font-family="Lato, Arial, Noto Sans CJK KR, sans-serif" font-size="24.0" font-weight="800" text-anchor="end" letter-spacing="-0.4" data-max="165" style="font-variant-numeric:tabular-nums">13,130 MiB</text>
+<rect x="64" y="1230" width="992" height="47" rx="0" fill="#102b34" stroke="none" stroke-width="1"/>
+<text x="83" y="1260.56" fill="#ecf7f5" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="650" text-anchor="start" letter-spacing="-0.4" data-max="364" style="font-variant-numeric:tabular-nums">Backward pass</text>
+<text x="734" y="1260.56" fill="#ecf7f5" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="650" text-anchor="end" letter-spacing="-0.4" data-max="263" style="font-variant-numeric:tabular-nums">Uncompressed</text>
+<text x="1037" y="1260.56" fill="#ecf7f5" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="650" text-anchor="end" letter-spacing="-0.4" data-max="272" style="font-variant-numeric:tabular-nums">Compressed</text>
+<text x="83" y="1312.266" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="22.0" font-weight="550" text-anchor="start" letter-spacing="-0.4" data-max="364" style="font-variant-numeric:tabular-nums">Combined</text>
+<text x="734" y="1312.266" fill="#b53629" font-family="Lato, Arial, sans-serif" font-size="22.0" font-weight="750" text-anchor="end" letter-spacing="-0.4" data-max="263" style="font-variant-numeric:tabular-nums">OOM</text>
+<text x="1037" y="1312.266" fill="#b53629" font-family="Lato, Arial, sans-serif" font-size="22.0" font-weight="750" text-anchor="end" letter-spacing="-0.4" data-max="272" style="font-variant-numeric:tabular-nums">OOM</text>
+<path d="M64 1332 L1056 1332" fill="none" stroke="#d4dfdf" stroke-width="1.25" stroke-dasharray="none"/>
+<rect x="64" y="1332" width="992" height="55" rx="0" fill="#f0f4f3" stroke="none" stroke-width="1"/>
+<text x="83" y="1367.266" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="22.0" font-weight="550" text-anchor="start" letter-spacing="-0.4" data-max="364" style="font-variant-numeric:tabular-nums">Attention / FFN split</text>
+<text x="734" y="1367.266" fill="#b53629" font-family="Lato, Arial, sans-serif" font-size="22.0" font-weight="750" text-anchor="end" letter-spacing="-0.4" data-max="263" style="font-variant-numeric:tabular-nums">OOM</text>
+<text x="1037" y="1367.266" fill="#006e5b" font-family="Lato, Arial, sans-serif" font-size="22.0" font-weight="800" text-anchor="end" letter-spacing="-0.4" data-max="272" style="font-variant-numeric:tabular-nums">6/6 · Saved</text>
+<path d="M64 1387 L1056 1387" fill="none" stroke="#d4dfdf" stroke-width="1.25" stroke-dasharray="none"/>
+<text x="64" y="1434" fill="#536b72" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="500" text-anchor="start" letter-spacing="-0.4" data-max="992" style="font-variant-numeric:tabular-nums">All four tests used Boost. Three ran out of memory recomputing the FFN during the first update.</text>
+<text x="64" y="1472" fill="#536b72" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="500" text-anchor="start" letter-spacing="-0.4" data-max="992" style="font-variant-numeric:tabular-nums">With 16,384 MiB of activation RAM, the split pass also finished without compression.</text>
+</svg>

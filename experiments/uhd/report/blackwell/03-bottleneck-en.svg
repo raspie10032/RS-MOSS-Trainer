@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600" role="img"><title>Faster attention, similar step time</title><desc>On PCIe 4.0 ×4 we tested a kernel that writes attention score gradients (dS) in 64-column tiles.</desc>
+<rect x="0" y="0" width="1200" height="1600" rx="0" fill="#FBFCFA" stroke="none" stroke-width="1"/>
+<rect x="68" y="53" width="10" height="21" rx="1" fill="#102B37" stroke="none" stroke-width="1"/>
+<rect x="83" y="47" width="10" height="27" rx="1" fill="#006D61" stroke="none" stroke-width="1"/>
+<rect x="98" y="41" width="10" height="33" rx="1" fill="#71BEA2" stroke="none" stroke-width="1"/>
+<text x="126" y="69" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="700" fill="#102B37" letter-spacing="0.4">RS   /   MOSS TRAINER</text>
+<text x="600" y="69" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="19" font-weight="700" fill="#4E6874" letter-spacing="1.2">BLACKWELL    /    BOTTLENECK</text>
+<text x="1132" y="69" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#102B37" letter-spacing="1">2026.12.18     /     03  OF  04</text>
+<polyline points="68,98 1132,98" fill="none" stroke="#102B37" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="66" y="182" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="53" font-weight="700" fill="#102B37" letter-spacing="-1.35">Faster attention, similar step time</text>
+<text x="69" y="242" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="500" fill="#4E6874" letter-spacing="-0.45">On PCIe 4.0 ×4 we tested a kernel that writes attention score gradients (dS) in 64-column tiles.</text>
+<polyline points="68,1519 1132,1519" fill="none" stroke="#CBDBDF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="68" y="1563" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#006D61" letter-spacing="0">MOSS-Image Base     /     LoRA     /     BF16</text>
+<text x="1132" y="1563" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#4E6874" letter-spacing="0">RTX 5060 Ti  16 GB     •     SM 12.0     •     PCIe 4.0 ×4</text>
+<rect x="68" y="289" width="1064" height="171" rx="16" fill="#102B37" stroke="none" stroke-width="1"/>
+<text x="103" y="346" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#C7DFDE" letter-spacing="0">Attention time saved</text>
+<text x="103" y="421" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="53" font-weight="700" fill="#C0F77C" letter-spacing="0">35.73 ms</text>
+<text x="478" y="346" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#C7DFDE" letter-spacing="0">Extra transfer wait</text>
+<text x="478" y="421" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="53" font-weight="700" fill="#FFAC72" letter-spacing="0">31.67 ms</text>
+<text x="837" y="346" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#C7DFDE" letter-spacing="0">Net step change</text>
+<text x="837" y="421" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="53" font-weight="700" fill="#FFFFFF" letter-spacing="0">+0.70 ms</text>
+<polyline points="438,325 438,425" fill="none" stroke="#46616C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="797,325 797,425" fill="none" stroke="#46616C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="68" y="538" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#006D61" letter-spacing="0">01</text>
+<text x="124" y="538" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="33" font-weight="700" fill="#102B37" letter-spacing="0">Where did the savings go?</text>
+<text x="1132" y="538" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#4E6874" letter-spacing="0">Cumulative change · ms/step</text>
+<polyline points="149,633.0 1132,633.0" fill="none" stroke="#4E6874" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="129" y="640.0" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="20" font-weight="400" fill="#4E6874" letter-spacing="0">0</text>
+<polyline points="149,698.0 1132,698.0" fill="none" stroke="#CBDBDF" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<text x="129" y="705.0" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="20" font-weight="400" fill="#4E6874" letter-spacing="0">-10</text>
+<polyline points="149,763.0 1132,763.0" fill="none" stroke="#CBDBDF" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<text x="129" y="770.0" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="20" font-weight="400" fill="#4E6874" letter-spacing="0">-20</text>
+<polyline points="149,828.0 1132,828.0" fill="none" stroke="#CBDBDF" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<text x="129" y="835.0" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="20" font-weight="400" fill="#4E6874" letter-spacing="0">-30</text>
+<polyline points="149,893.0 1132,893.0" fill="none" stroke="#CBDBDF" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<text x="129" y="900.0" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="20" font-weight="400" fill="#4E6874" letter-spacing="0">-40</text>
+<polyline points="315,865.2151772975922 378,865.2151772975922" fill="none" stroke="#4E6874" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<rect x="183" y="633.0" width="132" height="232.21517729759216" rx="2" fill="#006D61" stroke="none" stroke-width="1"/>
+<rect x="189" y="877.2151772975922" width="120" height="34" rx="0" fill="#FBFCFA" stroke="none" stroke-width="1"/>
+<text x="249" y="902.2151772975922" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="28" font-weight="700" fill="#006D61" letter-spacing="0">−35.73</text>
+<text x="249" y="947" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#102B37" letter-spacing="0">Attention</text>
+<polyline points="510,759.9733137264775 573,759.9733137264775" fill="none" stroke="#4E6874" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<rect x="378" y="759.9733137264775" width="132" height="105.24186357111466" rx="2" fill="#E07543" stroke="none" stroke-width="1"/>
+<text x="444" y="744.9733137264775" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="28" font-weight="700" fill="#B8441D" letter-spacing="0">+16.19</text>
+<text x="444" y="947" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#102B37" letter-spacing="0">Activation wait</text>
+<polyline points="705,659.3574144089149 768,659.3574144089149" fill="none" stroke="#4E6874" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<rect x="573" y="659.3574144089149" width="132" height="100.61589931756255" rx="2" fill="#E07543" stroke="none" stroke-width="1"/>
+<rect x="579" y="599.3574144089149" width="120" height="34" rx="0" fill="#FBFCFA" stroke="none" stroke-width="1"/>
+<text x="639" y="624.3574144089149" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="28" font-weight="700" fill="#B8441D" letter-spacing="0">+15.48</text>
+<text x="639" y="947" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#102B37" letter-spacing="0">Weight wait</text>
+<polyline points="900,628.4745615905267 963,628.4745615905267" fill="none" stroke="#4E6874" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<rect x="768" y="628.4745615905267" width="132" height="30.88285281838823" rx="2" fill="#DA9979" stroke="none" stroke-width="1"/>
+<text x="834" y="613.4745615905267" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="28" font-weight="700" fill="#B8441D" letter-spacing="0">+4.75</text>
+<text x="834" y="947" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#102B37" letter-spacing="0">Other</text>
+<rect x="963" y="628.4745615905267" width="132" height="4.525438409473281" rx="2" fill="#102B37" stroke="none" stroke-width="1"/>
+<text x="1029" y="613.4745615905267" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="28" font-weight="700" fill="#102B37" letter-spacing="0">+0.70</text>
+<text x="1029" y="947" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#102B37" letter-spacing="0">Total</text>
+<text x="68" y="1009" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#314E5A" letter-spacing="-0.4">Extra transfer waits offset 88.6% of the attention savings. Other work took 4.75 ms longer.</text>
+<text x="68" y="1087" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#006D61" letter-spacing="0">02</text>
+<text x="124" y="1087" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="33" font-weight="700" fill="#102B37" letter-spacing="0">24 pairs matched by length and bytes</text>
+<text x="1132" y="1087" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#4E6874" letter-spacing="0">Mean ms/step</text>
+<rect x="68" y="1120" width="1064" height="52" rx="6" fill="#EFF4F4" stroke="none" stroke-width="1"/>
+<text x="86" y="1156" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">Stage</text>
+<text x="590" y="1156" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">Original</text>
+<text x="846" y="1156" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">64 columns</text>
+<text x="1110" y="1156" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">Change</text>
+<text x="86" y="1211" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#102B37" letter-spacing="0">Attn. backward</text>
+<text x="590" y="1211" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="400" fill="#102B37" letter-spacing="0">559.09</text>
+<text x="846" y="1211" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="400" fill="#102B37" letter-spacing="0">523.37</text>
+<text x="1110" y="1211" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#006D61" letter-spacing="0">−35.73</text>
+<polyline points="68,1226 1132,1226" fill="none" stroke="#CBDBDF" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="86" y="1261" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#102B37" letter-spacing="0">Activation wait</text>
+<text x="590" y="1261" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="400" fill="#102B37" letter-spacing="0">99.21</text>
+<text x="846" y="1261" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="400" fill="#102B37" letter-spacing="0">115.40</text>
+<text x="1110" y="1261" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#B8441D" letter-spacing="0">+16.19</text>
+<polyline points="68,1276 1132,1276" fill="none" stroke="#CBDBDF" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="86" y="1311" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#102B37" letter-spacing="0">Weight wait</text>
+<text x="590" y="1311" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="400" fill="#102B37" letter-spacing="0">16.24</text>
+<text x="846" y="1311" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="400" fill="#102B37" letter-spacing="0">31.72</text>
+<text x="1110" y="1311" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#B8441D" letter-spacing="0">+15.48</text>
+<polyline points="68,1326 1132,1326" fill="none" stroke="#CBDBDF" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="86" y="1361" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#102B37" letter-spacing="0">Other work</text>
+<text x="590" y="1361" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="400" fill="#102B37" letter-spacing="0">2,312.29</text>
+<text x="846" y="1361" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="400" fill="#102B37" letter-spacing="0">2,317.04</text>
+<text x="1110" y="1361" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#B8441D" letter-spacing="0">+4.75</text>
+<rect x="68" y="1376" width="1064" height="50" rx="5" fill="#DAF4E9" stroke="none" stroke-width="1"/>
+<text x="86" y="1411" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#102B37" letter-spacing="0">Full step</text>
+<text x="590" y="1411" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#102B37" letter-spacing="0">2,986.84</text>
+<text x="846" y="1411" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#102B37" letter-spacing="0">2,987.53</text>
+<text x="1110" y="1411" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#102B37" letter-spacing="0">+0.70</text>
+<text x="68" y="1482" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="700" fill="#006D61" letter-spacing="-0.3">Attention improved in all 24 pairs, full steps in 11. Step differences had a standard deviation of 52.66 ms.</text>
+</svg>

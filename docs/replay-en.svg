@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1872" viewBox="0 0 1200 1560" role="img" aria-labelledby="title desc">
+  <title id="title">Which computations does MOSS LoRA skip?</title>
+  <desc id="desc">The first 41 blocks keep frozen Q, K, V and FFN expansion outputs in host RAM. The last block and attention outputs use VRAM. Backpropagation overlaps transfers with computation, fuses LoRA addition, gating and residual addition, and sums dQ in a fixed order.</desc>
+  <style>
+    text { font-family:Lato,Arial,sans-serif; fill:#142c43; font-size:26px; font-weight:700 }
+    .head { font-size:35px; letter-spacing:-1px }
+    .note { font-size:24px; font-weight:500; fill:#3e556b }
+    .small { font-size:22px; font-weight:500; fill:#436077 }
+    .teal { fill:#006957 }
+    .blue { fill:#2054a0 }
+    .white { fill:#fff }
+    .path { stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round }
+    .line { stroke:#d5e0e9; stroke-width:2 }
+  </style>
+  <defs>
+    <g id="arr"><path d="M0 0H44M35 -9L44 0L35 9" class="path" stroke="#4d6a83"/></g>
+    <g id="rarr"><path d="M0 0H44M35 -9L44 0L35 9" class="path" stroke="#057c66"/></g>
+    <g id="barr"><path d="M0 0H44M35 -9L44 0L35 9" class="path" stroke="#336ac0"/></g>
+    <g id="tile"><rect width="68" height="56" rx="7" stroke="currentColor" fill="currentColor" fill-opacity=".14" stroke-width="3"/>
+      <path d="M0 18.7H68M0 37.3H68M22.7 0V56M45.3 0V56" stroke="currentColor" stroke-width="2"/></g>
+  </defs>
+  <rect width="1200" height="1560" fill="#f5f8fb"/>
+  <path fill="#102d45" d="M0 0H1200V156H0Z"/>
+  <text x="54" y="48" style="fill:#83ecd6;font-size:22px;letter-spacing:3px">RS MOSS TRAINER</text>
+  <text x="50" y="114" style="fill:white;font-size:47px;letter-spacing:-1.6px">Which computations does MOSS LoRA skip?</text>
+  <g xmlns:xlink="http://www.w3.org/1999/xlink">
+    <use xlink:href="#tile" x="1060" y="31" color="#8cbaff"/>
+    <use xlink:href="#tile" x="1046" y="46" color="#72d8ff"/>
+    <rect x="1032" y="61" width="68" height="56" rx="7" fill="#102d45"/>
+    <use xlink:href="#tile" x="1032" y="61" color="#75ecd3"/>
+  </g>
+  <!-- The cache table counts outputs for the main blocks in one training step. -->
+  <rect x="48" y="195" width="54" height="45" rx="10" fill="#102d45"/>
+  <text x="75" y="227" class="white" text-anchor="middle">01</text>
+  <text x="122" y="230" class="head">Save selected projections and attention outputs</text>
+  <text x="50" y="285" class="note">Stock checkpointing recomputes these values during backpropagation. RS reuses them.</text>
+  <rect x="48" y="316" width="1104" height="356" rx="18" fill="#fff" stroke="#d5e0e9" stroke-width="2"/>
+  <path fill="#e5edf4" d="M48 334Q48 316 66 316H1134Q1152 316 1152 334V378H48Z"/>
+  <g text-anchor="middle">
+    <text x="260" y="357">Forward output</text>
+    <text x="688" y="357">Storage</text>
+    <text x="1004" y="357">Per step</text>
+    <path class="line" d="M48 452H1152M48 525H1152M48 598H1152M855 316V672"/>
+    <rect x="548" y="389" width="280" height="52" rx="10" fill="#d6f6ec"/>
+    <rect x="548" y="462" width="280" height="52" rx="10" fill="#d6f6ec"/>
+    <rect x="548" y="535" width="280" height="52" rx="10" fill="#e3edff"/>
+    <rect x="548" y="608" width="280" height="52" rx="10" fill="#e3edff"/>
+    <text x="688" y="424" class="teal">Pinned RAM</text><text x="688" y="497" class="teal">Pinned RAM</text>
+    <text x="688" y="570" class="blue">GPU VRAM</text><text x="688" y="643" class="blue">GPU VRAM</text>
+    <text x="1004" y="424">41 × 3 = 123</text>
+    <text x="1004" y="497">41</text>
+    <text x="1004" y="570">42 blocks</text>
+    <text x="1004" y="643">42 blocks</text>
+  </g>
+  <g xmlns:xlink="http://www.w3.org/1999/xlink">
+    <use xlink:href="#rarr" x="474" y="415"/><use xlink:href="#rarr" x="474" y="488"/>
+    <use xlink:href="#barr" x="474" y="561"/><use xlink:href="#barr" x="474" y="634"/>
+  </g>
+  <text x="81" y="424">Q · K · V projections</text>
+  <text x="81" y="497">FFN expansion (up · gate)</text>
+  <text x="81" y="570">FlashAttention output and LSE</text>
+  <text x="81" y="643">Attention output projection (O)</text>
+  <text x="51" y="715" class="note">Only frozen projections are cached. The last block keeps Q, K, V and FFN expansion in VRAM.</text>
+  <!-- Schematic, not measured stream durations. Block numbers start at one. -->
+  <rect x="48" y="765" width="54" height="45" rx="10" fill="#102d45"/>
+  <text x="75" y="797" class="white" text-anchor="middle">02</text>
+  <text x="122" y="800" class="head">Prefetch the next block during backpropagation</text>
+  <g text-anchor="middle">
+    <text x="115" y="904" class="blue">GPU</text>
+    <text x="115" y="990" class="teal">RAM → GPU</text>
+    <rect x="223" y="858" width="290" height="70" rx="12" fill="#214e91"/>
+    <rect x="532" y="858" width="290" height="70" rx="12" fill="#214e91"/>
+    <rect x="841" y="858" width="290" height="70" rx="12" fill="#214e91"/>
+    <text x="368" y="903" class="white">Start block 42</text>
+    <text x="677" y="903" class="white">Block 41</text>
+    <text x="986" y="903" class="white">Block 40</text>
+    <rect x="223" y="953" width="132" height="56" rx="10" fill="#ccf2e8"/>
+    <rect x="367" y="953" width="132" height="56" rx="10" fill="#ccf2e8"/>
+    <rect x="532" y="953" width="161" height="56" rx="10" fill="#ccf2e8"/>
+    <rect x="841" y="953" width="161" height="56" rx="10" fill="#ccf2e8"/>
+    <text x="289" y="990" class="teal">41</text><text x="433" y="990" class="teal">40</text>
+    <text x="612" y="990" class="teal">39</text><text x="921" y="990" class="teal">38</text>
+    <path class="path" stroke="#9bb1c6" stroke-dasharray="6 7" d="M523 843V1016M831 843V1016"/>
+    <path d="M289 1010V1031H751V936M742 945L751 936L760 945" stroke="#057c66" class="path"/>
+    <path d="M433 1010V1052H1061V936M1052 945L1061 936L1070 945" stroke="#057c66" class="path"/>
+  </g>
+  <text x="51" y="1103" class="note">Starting at block 42, the GPU works backward while transfers for earlier blocks run in parallel.</text>
+  <text x="1148" y="796" text-anchor="end" class="small">Time →</text>
+  <!-- Arithmetic order is preserved inside the fused gate. -->
+  <rect x="48" y="1150" width="54" height="45" rx="10" fill="#102d45"/>
+  <text x="75" y="1182" class="white" text-anchor="middle">03</text>
+  <text x="122" y="1185" class="head">Fuse operations and sum gradients in a fixed order</text>
+  <rect x="48" y="1228" width="1104" height="111" rx="15" fill="#e0f5f0"/>
+  <text x="71" y="1273" class="teal">Fusion</text>
+  <text x="71" y="1311" class="small">One kernel</text>
+  <g text-anchor="middle">
+    <rect x="255" y="1248" width="296" height="70" rx="11" fill="#fff"/>
+    <rect x="634" y="1248" width="200" height="70" rx="11" fill="#fff"/>
+    <rect x="912" y="1248" width="218" height="70" rx="11" fill="#fff"/>
+    <text x="403" y="1293">Base + LoRA</text>
+    <text x="734" y="1293">× Gate</text>
+    <text x="1021" y="1293">+ Residual</text>
+  </g>
+  <g xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#rarr" x="570" y="1283"/><use xlink:href="#rarr" x="851" y="1283"/></g>
+  <rect x="48" y="1354" width="1104" height="111" rx="15" fill="#e3edff"/>
+  <text x="71" y="1399" class="blue">Attention</text>
+  <text x="71" y="1437" class="small">Backward pass</text>
+  <g text-anchor="middle">
+    <rect x="255" y="1374" width="296" height="70" rx="11" fill="#fff"/>
+    <rect x="634" y="1374" width="200" height="70" rx="11" fill="#fff"/>
+    <rect x="912" y="1374" width="218" height="70" rx="11" fill="#fff"/>
+    <text x="403" y="1419">Split dQ in three</text>
+    <text x="734" y="1419">Sums A, B, C</text>
+    <text x="1021" y="1419">(A + B) + C</text>
+  </g>
+  <g xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#barr" x="570" y="1409"/><use xlink:href="#barr" x="851" y="1409"/></g>
+  <text x="51" y="1522" class="note">Cached values expire after each step. The trainer computes fresh LoRA gradients every step.</text>
+</svg>

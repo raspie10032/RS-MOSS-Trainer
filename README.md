@@ -8,7 +8,9 @@ Train **LoRA adapters** or **fine-tune the full MOSS-Image Base diffusion transf
 
 The Linux GUI lets you run stock LoRA, Ada Boost, and Blackwell Boost, prepare caches, and fine-tune the full DiT. The download contains Python source. Set up the training environment and model separately. Windows and WSL2 remain untested. Most setup guides are in Korean.
 
-[![RS MOSS Trainer desktop window showing training settings and a sample log](docs/desktop.png)](docs/desktop.md)
+[![English illustration of the training settings and sample log](docs/desktop-en.png)](docs/desktop.md)
+
+*English illustration of the [Korean interface](docs/desktop.png) with a sample log.*
 
 ## Training report · RTX 5060 Ti 16 GB
 
@@ -56,17 +58,23 @@ Choose a profile in `experiments/uhd/`. Both support variable input lengths, `--
 
 Each row compares 12 measured steps after 6 warm-up steps on the same GPU with BF16, batch size 1, and rank/alpha 32/32. The two GPUs used different swap settings and were tested at different times. See the individual guides for other ranks and input lengths.
 
+**Blackwell 1K** · [Full report (PDF)](experiments/uhd/report/blackwell/MOSS-Blackwell-1K-en.pdf) · [Speed and memory](experiments/uhd/report/blackwell/01-results-en.png) · [Algorithm](experiments/uhd/report/blackwell/02-algorithm-en.png) · [Transfer waits](experiments/uhd/report/blackwell/03-bottleneck-en.png) · [Bitwise checks](experiments/uhd/report/blackwell/04-validation-en.png)
+
 ## 4K LoRA (experimental)
 
-[Code and benchmarks](experiments/uhd) · [Run guide](experiments/uhd/RUN.md) · [PDF report](experiments/uhd/report/MOSS-4K-LoRA.pdf) · [Algorithm diagram](experiments/uhd/report/MOSS-4K-algorithm.png) · [Measurements (CSV)](experiments/uhd/report/measurements.csv)
+[Code and benchmarks](experiments/uhd) · [Run guide](experiments/uhd/RUN.md) · [PDF report](experiments/uhd/report/MOSS-4K-LoRA-en.pdf) · [Algorithm diagram](experiments/uhd/report/MOSS-4K-algorithm-en.png) · [Measurements (CSV)](experiments/uhd/report/measurements.csv)
 
 At 3840×2160 on an RTX 4070 Ti SUPER 16 GB, stock LoRA ran out of memory during the first step with a 13,600 MiB PyTorch allocation cap. The experimental trainer completed six steps and saved a checkpoint with a 6,144 MiB cap. Observed peak memory usage across the entire card was 6,566 MiB.
 
 Build and run the experimental trainer in its own directory to leave the standard trainer unchanged.
 
+[![How 4K LoRA uses activation caching, split backpropagation and smaller buffers](experiments/uhd/report/MOSS-4K-algorithm-en.png)](experiments/uhd/report/MOSS-4K-algorithm-en.svg)
+
+**4K report figures** · [Training times](experiments/uhd/report/01-comparison-en.png) · [Activation storage](experiments/uhd/report/02-replay-en.png) · [dQ and SiTU](experiments/uhd/report/03-kernels-en.png) · [Checkpoint validation](experiments/uhd/report/04-validation-en.png)
+
 ## Standard LoRA benchmarks
 
-![Reusing activations from the forward pass during backpropagation](docs/replay.png)
+![Reusing activations from the forward pass during backpropagation](docs/replay-en.png)
 
 | GPU | Stock sd-scripts v0.12.2 → RS prototype (s/step) | Time saved | Relative throughput | Peak allocated VRAM (MiB) |
 |---|---:|---:|---:|---:|

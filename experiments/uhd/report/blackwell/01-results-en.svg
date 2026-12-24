@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600" role="img"><title>Blackwell Boost for MOSS LoRA</title><desc>RTX 5060 Ti 16 GB  ·  PCIe 4.0 ×4  ·  1K landscape, portrait and square images</desc>
+<rect x="0" y="0" width="1200" height="1600" rx="0" fill="#FBFCFA" stroke="none" stroke-width="1"/>
+<rect x="68" y="53" width="10" height="21" rx="1" fill="#102B37" stroke="none" stroke-width="1"/>
+<rect x="83" y="47" width="10" height="27" rx="1" fill="#006D61" stroke="none" stroke-width="1"/>
+<rect x="98" y="41" width="10" height="33" rx="1" fill="#71BEA2" stroke="none" stroke-width="1"/>
+<text x="126" y="69" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="700" fill="#102B37" letter-spacing="0.4">RS   /   MOSS TRAINER</text>
+<text x="600" y="69" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="19" font-weight="700" fill="#4E6874" letter-spacing="1.2">BLACKWELL    /    1K TRAINING</text>
+<text x="1132" y="69" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#102B37" letter-spacing="1">2026.12.18     /     01  OF  04</text>
+<polyline points="68,98 1132,98" fill="none" stroke="#102B37" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="66" y="182" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="53" font-weight="700" fill="#102B37" letter-spacing="-1.35">Blackwell Boost for MOSS LoRA</text>
+<text x="69" y="242" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="500" fill="#4E6874" letter-spacing="-0.45">RTX 5060 Ti 16 GB  ·  PCIe 4.0 ×4  ·  1K landscape, portrait and square images</text>
+<polyline points="68,1519 1132,1519" fill="none" stroke="#CBDBDF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="68" y="1563" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#006D61" letter-spacing="0">MOSS-Image Base     /     LoRA     /     BF16</text>
+<text x="1132" y="1563" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#4E6874" letter-spacing="0">RTX 5060 Ti  16 GB     •     SM 12.0     •     PCIe 4.0 ×4</text>
+<rect x="68" y="292" width="1064" height="290" rx="21" fill="#102B37" stroke="none" stroke-width="1"/>
+<text x="106" y="356" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="24" font-weight="700" fill="#C7DFDE" letter-spacing="0">FIFO vs. two stock runs</text>
+<text x="101" y="478" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="77" font-weight="700" fill="#C0F77C" letter-spacing="0">2.26–2.37×</text>
+<polyline points="545,333 545,539" fill="none" stroke="#45636C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="592" y="358" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="24" font-weight="700" fill="#C7DFDE" letter-spacing="0">Stock rerun → FIFO  ·  s/step</text>
+<text x="591" y="455" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="65" font-weight="700" fill="#FFFFFF" letter-spacing="0">7.084</text>
+<polyline points="787,432 838.4,432.0" fill="none" stroke="#C0F77C" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="852,432 830.4,420.0 830.4,444.0" fill="#C0F77C"/>
+<text x="1090" y="455" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="65" font-weight="700" fill="#C0F77C" letter-spacing="0">2.990</text>
+<text x="593" y="526" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="27" font-weight="700" fill="#FFFFFF" letter-spacing="0">4.094 s saved per step  ·  57.8% less time</text>
+<text x="68" y="665" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#006D61" letter-spacing="0">01</text>
+<text x="124" y="665" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="33" font-weight="700" fill="#102B37" letter-spacing="0">Swapping 18 blocks</text>
+<text x="1132" y="665" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#4E6874" letter-spacing="0">s/step  ·  Lower is better</text>
+<polyline points="323,710 323,976" fill="none" stroke="#DDE7E8" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="323" y="1005" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="400" fill="#4E6874" letter-spacing="0">0</text>
+<polyline points="491,710 491,976" fill="none" stroke="#DDE7E8" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="491" y="1005" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="400" fill="#4E6874" letter-spacing="0">2</text>
+<polyline points="659,710 659,976" fill="none" stroke="#DDE7E8" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="659" y="1005" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="400" fill="#4E6874" letter-spacing="0">4</text>
+<polyline points="827,710 827,976" fill="none" stroke="#DDE7E8" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="827" y="1005" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="400" fill="#4E6874" letter-spacing="0">6</text>
+<polyline points="995,710 995,976" fill="none" stroke="#DDE7E8" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="995" y="1005" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="400" fill="#4E6874" letter-spacing="0">8</text>
+<text x="68" y="749" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="27" font-weight="700" fill="#102B37" letter-spacing="0">Stock rerun</text>
+<rect x="323" y="722" width="595.0271450899745" height="34" rx="5" fill="#4E6874" stroke="none" stroke-width="1"/>
+<text x="1132" y="752" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="36" font-weight="700" fill="#102B37" letter-spacing="0">7.084</text>
+<text x="68" y="818" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="27" font-weight="700" fill="#102B37" letter-spacing="0">Stock first run</text>
+<rect x="323" y="791" width="567.7544474839815" height="34" rx="5" fill="#78909B" stroke="none" stroke-width="1"/>
+<text x="1132" y="821" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="36" font-weight="700" fill="#102B37" letter-spacing="0">6.759</text>
+<text x="68" y="887" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="27" font-weight="700" fill="#102B37" letter-spacing="0">Boost</text>
+<rect x="323" y="860" width="252.98244913193048" height="34" rx="5" fill="#305DA7" stroke="none" stroke-width="1"/>
+<text x="1132" y="890" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="36" font-weight="700" fill="#305DA7" letter-spacing="0">3.012</text>
+<text x="68" y="956" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="27" font-weight="700" fill="#006D61" letter-spacing="0">FIFO trial</text>
+<rect x="323" y="929" width="251.11815700998704" height="34" rx="5" fill="#006D61" stroke="none" stroke-width="1"/>
+<text x="1132" y="959" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="36" font-weight="700" fill="#006D61" letter-spacing="0">2.990</text>
+<text x="68" y="1065" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="25" font-weight="500" fill="#314E5A" letter-spacing="-0.35">FIFO cut step time by 55.8% vs. the first stock run and 57.8% vs. the rerun.</text>
+<text x="68" y="1107" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="400" fill="#4E6874" letter-spacing="-0.3">Boost and FIFO differed by 0.022 s. One run each cannot establish which is faster.</text>
+<text x="68" y="1193" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#006D61" letter-spacing="0">02</text>
+<text x="124" y="1193" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="33" font-weight="700" fill="#102B37" letter-spacing="0">Memory cost of faster training</text>
+<text x="1132" y="1193" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#4E6874" letter-spacing="0">Peak  ·  MiB</text>
+<rect x="68" y="1226" width="1064" height="60" rx="7" fill="#EFF4F4" stroke="none" stroke-width="1"/>
+<text x="88" y="1266" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">Metric</text>
+<text x="645" y="1266" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">Stock rerun</text>
+<text x="894" y="1266" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">FIFO trial</text>
+<text x="1108" y="1266" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">Increase</text>
+<text x="88" y="1335" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="500" fill="#102B37" letter-spacing="0">PyTorch allocation</text>
+<text x="645" y="1335" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="29" font-weight="700" fill="#102B37" letter-spacing="0">9,312</text>
+<text x="894" y="1335" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="29" font-weight="700" fill="#006D61" letter-spacing="0">13,292</text>
+<text x="1108" y="1335" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="29" font-weight="700" fill="#102B37" letter-spacing="0">+3,980</text>
+<polyline points="68,1357 1132,1357" fill="none" stroke="#CBDBDF" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="88" y="1403" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="500" fill="#102B37" letter-spacing="0">Whole card</text>
+<text x="645" y="1403" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="29" font-weight="700" fill="#102B37" letter-spacing="0">11,517</text>
+<text x="894" y="1403" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="29" font-weight="700" fill="#006D61" letter-spacing="0">15,076</text>
+<text x="1108" y="1403" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="29" font-weight="700" fill="#102B37" letter-spacing="0">+3,559</text>
+<polyline points="68,1425 1132,1425" fill="none" stroke="#CBDBDF" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="68" y="1482" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="700" fill="#006D61" letter-spacing="-0.3">Mean of 12 steps after 6 warm-ups. All final LoRA validation files matched.</text>
+</svg>

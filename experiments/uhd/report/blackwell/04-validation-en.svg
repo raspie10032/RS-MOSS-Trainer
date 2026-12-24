@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600" role="img"><title>Bitwise validation</title><desc>The validation file with 504 LoRA weights had the same SHA-256 hash in all four runs.</desc>
+<rect x="0" y="0" width="1200" height="1600" rx="0" fill="#FBFCFA" stroke="none" stroke-width="1"/>
+<rect x="68" y="53" width="10" height="21" rx="1" fill="#102B37" stroke="none" stroke-width="1"/>
+<rect x="83" y="47" width="10" height="27" rx="1" fill="#006D61" stroke="none" stroke-width="1"/>
+<rect x="98" y="41" width="10" height="33" rx="1" fill="#71BEA2" stroke="none" stroke-width="1"/>
+<text x="126" y="69" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="700" fill="#102B37" letter-spacing="0.4">RS   /   MOSS TRAINER</text>
+<text x="600" y="69" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="19" font-weight="700" fill="#4E6874" letter-spacing="1.2">BLACKWELL    /    VALIDATION</text>
+<text x="1132" y="69" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#102B37" letter-spacing="1">2026.12.18     /     04  OF  04</text>
+<polyline points="68,98 1132,98" fill="none" stroke="#102B37" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="66" y="182" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="53" font-weight="700" fill="#102B37" letter-spacing="-1.35">Bitwise validation</text>
+<text x="69" y="242" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="500" fill="#4E6874" letter-spacing="-0.45">The validation file with 504 LoRA weights had the same SHA-256 hash in all four runs.</text>
+<polyline points="68,1519 1132,1519" fill="none" stroke="#CBDBDF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="68" y="1563" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#006D61" letter-spacing="0">MOSS-Image Base     /     LoRA     /     BF16</text>
+<text x="1132" y="1563" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#4E6874" letter-spacing="0">RTX 5060 Ti  16 GB     •     SM 12.0     •     PCIe 4.0 ×4</text>
+<text x="68" y="321" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#006D61" letter-spacing="0">01</text>
+<text x="124" y="321" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="33" font-weight="700" fill="#102B37" letter-spacing="0">Test setup</text>
+<text x="1132" y="321" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#4E6874" letter-spacing="0">2026.12.18  /  Local tests</text>
+<text x="69" y="380" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">Baseline</text>
+<text x="302" y="380" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#102B37" letter-spacing="-0.3">kohya-ss/sd-scripts v0.12.2  ·  11d8cedd0c67  ·  Deterministic</text>
+<polyline points="68,397 1132,397" fill="none" stroke="#CBDBDF" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="69" y="429" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">GPU</text>
+<text x="302" y="429" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#102B37" letter-spacing="-0.3">RTX 5060 Ti 16 GB  ·  PCIe 4.0 ×4  ·  SM 12.0</text>
+<polyline points="68,446 1132,446" fill="none" stroke="#CBDBDF" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="69" y="478" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">Runtime</text>
+<text x="302" y="478" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#102B37" letter-spacing="-0.3">PyTorch 2.14.0+cu130  ·  CUDA 13.0</text>
+<polyline points="68,495 1132,495" fill="none" stroke="#CBDBDF" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="69" y="527" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">Training</text>
+<text x="302" y="527" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#102B37" letter-spacing="-0.3">MOSS-Image Base  ·  BF16  ·  Batch 1  ·  LoRA rank 32 / alpha 32</text>
+<polyline points="68,544 1132,544" fill="none" stroke="#CBDBDF" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="69" y="576" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">Optimizer</text>
+<text x="302" y="576" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#102B37" letter-spacing="-0.3">AdamW  ·  Fixed LR 0.0001  ·  Seed 42  ·  Accumulation 1</text>
+<polyline points="68,593 1132,593" fill="none" stroke="#CBDBDF" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="69" y="625" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">Memory</text>
+<text x="302" y="625" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#102B37" letter-spacing="-0.3">18/42 blocks swapped  ·  Pinned RAM  ·  Uncompressed BF16</text>
+<polyline points="68,642 1132,642" fill="none" stroke="#CBDBDF" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="69" y="674" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">Inputs</text>
+<text x="302" y="674" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#102B37" letter-spacing="-0.3">2 images × 3 sizes  ·  Cached latents and text encoder outputs</text>
+<polyline points="68,691 1132,691" fill="none" stroke="#CBDBDF" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="69" y="723" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#4E6874" letter-spacing="0">Steps per size</text>
+<text x="302" y="723" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#102B37" letter-spacing="-0.3">1344×768, 768×1344, 1024×1024  ·  4 each after warm-up</text>
+<polyline points="68,740 1132,740" fill="none" stroke="#CBDBDF" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+<text x="68" y="826" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#006D61" letter-spacing="0">02</text>
+<text x="124" y="826" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="33" font-weight="700" fill="#102B37" letter-spacing="0">Stock vs. Boost</text>
+<text x="1132" y="826" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#4E6874" letter-spacing="0">Color marks checks</text>
+<text x="454" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">1</text>
+<rect x="438" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="446,922 452,928 462,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="438" y="956" width="32" height="30" rx="4" fill="#305DA7" stroke="none" stroke-width="1"/>
+<polyline points="446,971 452,977 462,965" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="438" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="493" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">2</text>
+<rect x="477" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="485,922 491,928 501,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="477" y="956" width="32" height="30" rx="4" fill="#305DA7" stroke="none" stroke-width="1"/>
+<polyline points="485,971 491,977 501,965" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="477" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="532" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">3</text>
+<rect x="516" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="524,922 530,928 540,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="516" y="956" width="32" height="30" rx="4" fill="#305DA7" stroke="none" stroke-width="1"/>
+<polyline points="524,971 530,977 540,965" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="516" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="571" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">4</text>
+<rect x="555" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="563,922 569,928 579,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="555" y="956" width="32" height="30" rx="4" fill="#305DA7" stroke="none" stroke-width="1"/>
+<polyline points="563,971 569,977 579,965" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="555" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="610" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">5</text>
+<rect x="594" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="602,922 608,928 618,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="594" y="956" width="32" height="30" rx="4" fill="#305DA7" stroke="none" stroke-width="1"/>
+<polyline points="602,971 608,977 618,965" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="594" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="649" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">6</text>
+<rect x="633" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="641,922 647,928 657,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="633" y="956" width="32" height="30" rx="4" fill="#305DA7" stroke="none" stroke-width="1"/>
+<polyline points="641,971 647,977 657,965" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="633" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="688" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">7</text>
+<rect x="672" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="680,922 686,928 696,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="672" y="956" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<rect x="672" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="727" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">8</text>
+<rect x="711" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="719,922 725,928 735,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="711" y="956" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<rect x="711" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="766" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">9</text>
+<rect x="750" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="758,922 764,928 774,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="750" y="956" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<rect x="750" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="805" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">10</text>
+<rect x="789" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="797,922 803,928 813,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="789" y="956" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<rect x="789" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="844" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">11</text>
+<rect x="828" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="836,922 842,928 852,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="828" y="956" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<rect x="828" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="883" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">12</text>
+<rect x="867" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="875,922 881,928 891,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="867" y="956" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<rect x="867" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="922" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">13</text>
+<rect x="906" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="914,922 920,928 930,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="906" y="956" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<rect x="906" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="961" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">14</text>
+<rect x="945" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="953,922 959,928 969,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="945" y="956" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<rect x="945" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="1000" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">15</text>
+<rect x="984" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="992,922 998,928 1008,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="984" y="956" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<rect x="984" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="1039" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">16</text>
+<rect x="1023" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="1031,922 1037,928 1047,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="1023" y="956" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<rect x="1023" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="1078" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">17</text>
+<rect x="1062" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="1070,922 1076,928 1086,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="1062" y="956" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<rect x="1062" y="1005" width="32" height="30" rx="4" fill="#E2EBED" stroke="none" stroke-width="1"/>
+<text x="1117" y="893" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="17" font-weight="700" fill="#4E6874" letter-spacing="0">18</text>
+<rect x="1101" y="907" width="32" height="30" rx="4" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="1109,922 1115,928 1125,916" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="1101" y="956" width="32" height="30" rx="4" fill="#305DA7" stroke="none" stroke-width="1"/>
+<polyline points="1109,971 1115,977 1125,965" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<rect x="1101" y="1005" width="32" height="30" rx="4" fill="#102B37" stroke="none" stroke-width="1"/>
+<polyline points="1109,1020 1115,1026 1125,1014" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="68" y="931" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#102B37" letter-spacing="0">Loss, grad norm</text>
+<text x="68" y="980" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#102B37" letter-spacing="0">Weights, grads, AdamW, RNG</text>
+<text x="68" y="1029" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#102B37" letter-spacing="0">Final weights file</text>
+<text x="68" y="1101" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="400" fill="#4E6874" letter-spacing="-0.3">Python RNG states differed at setup and matched at all checks from the first batch onward.</text>
+<rect x="68" y="1130" width="1064" height="66" rx="6" fill="#EFF4F4" stroke="none" stroke-width="1"/>
+<text x="87" y="1172" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="20" font-weight="700" fill="#006D61" letter-spacing="0">SHA-256</text>
+<text x="1109" y="1172" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="500" fill="#102B37" letter-spacing="0">f6bbb338a9d8bbc68ab42c4d11a16eb963c646e3310801662b9a56262a64e103</text>
+<text x="68" y="1273" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#006D61" letter-spacing="0">03</text>
+<text x="124" y="1273" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="33" font-weight="700" fill="#102B37" letter-spacing="0">Scope and limitations</text>
+<text x="68" y="1330" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#314E5A" letter-spacing="-0.3">Timing excludes warm-up, model loading, cache creation and final saving.</text>
+<text x="68" y="1377" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#314E5A" letter-spacing="-0.25">The stage analysis paired steps after warm-up in two separate 30-step runs.</text>
+<text x="68" y="1424" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#314E5A" letter-spacing="-0.4">Boost and FIFO also log asynchronously. We did not isolate each optimization’s contribution.</text>
+<text x="68" y="1465" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="500" fill="#314E5A" letter-spacing="-0.4">Only the final cross-check logged the PCIe 4.0 ×4 link.</text>
+<text x="68" y="1500" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#006D61" letter-spacing="-0.4">Other GPUs, links and long-term convergence remain untested.</text>
+</svg>

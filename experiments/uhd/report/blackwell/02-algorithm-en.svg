@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600" role="img"><title>Reusing forward outputs</title><desc>MOSS LoRA  ·  42 blocks  ·  18 swapped  ·  Uncompressed BF16 transfers</desc>
+<rect x="0" y="0" width="1200" height="1600" rx="0" fill="#FBFCFA" stroke="none" stroke-width="1"/>
+<rect x="68" y="53" width="10" height="21" rx="1" fill="#102B37" stroke="none" stroke-width="1"/>
+<rect x="83" y="47" width="10" height="27" rx="1" fill="#006D61" stroke="none" stroke-width="1"/>
+<rect x="98" y="41" width="10" height="33" rx="1" fill="#71BEA2" stroke="none" stroke-width="1"/>
+<text x="126" y="69" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="700" fill="#102B37" letter-spacing="0.4">RS   /   MOSS TRAINER</text>
+<text x="600" y="69" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="19" font-weight="700" fill="#4E6874" letter-spacing="1.2">BLACKWELL    /    ALGORITHM</text>
+<text x="1132" y="69" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#102B37" letter-spacing="1">2026.12.18     /     02  OF  04</text>
+<polyline points="68,98 1132,98" fill="none" stroke="#102B37" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="66" y="182" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="53" font-weight="700" fill="#102B37" letter-spacing="-1.35">Reusing forward outputs</text>
+<text x="69" y="242" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="500" fill="#4E6874" letter-spacing="-0.45">MOSS LoRA  ·  42 blocks  ·  18 swapped  ·  Uncompressed BF16 transfers</text>
+<polyline points="68,1519 1132,1519" fill="none" stroke="#CBDBDF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="68" y="1563" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#006D61" letter-spacing="0">MOSS-Image Base     /     LoRA     /     BF16</text>
+<text x="1132" y="1563" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#4E6874" letter-spacing="0">RTX 5060 Ti  16 GB     •     SM 12.0     •     PCIe 4.0 ×4</text>
+<text x="68" y="322" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#006D61" letter-spacing="0">01</text>
+<text x="124" y="322" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="33" font-weight="700" fill="#102B37" letter-spacing="0">Avoid repeated matmuls</text>
+<text x="1132" y="322" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#4E6874" letter-spacing="0">Where activations go</text>
+<text x="68" y="389" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="24" font-weight="700" fill="#4E6874" letter-spacing="0">Stock</text>
+<rect x="214" y="346" width="224" height="63" rx="9" fill="#EFF4F4" stroke="none" stroke-width="1"/>
+<text x="326.0" y="385.55" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#314E5A" letter-spacing="0">Save input</text>
+<polyline points="440,378 482.5,378.0" fill="none" stroke="#4E6874" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="491,378 477.5,370.5 477.5,385.5" fill="#4E6874"/>
+<rect x="494" y="346" width="334" height="63" rx="9" fill="#FFF0E6" stroke="none" stroke-width="1"/>
+<text x="661.0" y="385.55" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#B8441D" letter-spacing="0">Recompute forward ops</text>
+<polyline points="831,378 875.5,378.0" fill="none" stroke="#4E6874" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="884,378 870.5,370.5 870.5,385.5" fill="#4E6874"/>
+<rect x="886" y="346" width="246" height="63" rx="9" fill="#EFF4F4" stroke="none" stroke-width="1"/>
+<text x="1009.0" y="385.55" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#314E5A" letter-spacing="0">Gradients</text>
+<text x="68" y="572" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="24" font-weight="700" fill="#006D61" letter-spacing="0">Boost</text>
+<rect x="214" y="506" width="193" height="111" rx="9" fill="#102B37" stroke="none" stroke-width="1"/>
+<text x="310.5" y="571.3" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="28" font-weight="700" fill="#FFFFFF" letter-spacing="0">Forward</text>
+<polyline points="407,539 443,539 443,512 471.5,512.0" fill="none" stroke="#006D61" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="480,512 466.5,504.5 466.5,519.5" fill="#006D61"/>
+<rect x="483" y="480" width="376" height="64" rx="8" fill="#DAF4E9" stroke="none" stroke-width="1"/>
+<text x="504" y="521" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#006D61" letter-spacing="0">In VRAM</text>
+<rect x="718" y="497" width="19" height="30" rx="3" fill="#006D61" stroke="none" stroke-width="1"/>
+<rect x="744" y="497" width="19" height="30" rx="3" fill="#006D61" stroke="none" stroke-width="1"/>
+<rect x="770" y="497" width="19" height="30" rx="3" fill="#006D61" stroke="none" stroke-width="1"/>
+<rect x="796" y="497" width="19" height="30" rx="3" fill="#006D61" stroke="none" stroke-width="1"/>
+<rect x="822" y="497" width="19" height="30" rx="3" fill="#006D61" stroke="none" stroke-width="1"/>
+<polyline points="859,512 897,512 897,539 922.5,539.0" fill="none" stroke="#006D61" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="931,539 917.5,531.5 917.5,546.5" fill="#006D61"/>
+<polyline points="407,585 443,585 443,610 471.5,610.0" fill="none" stroke="#305DA7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="480,610 466.5,602.5 466.5,617.5" fill="#305DA7"/>
+<rect x="483" y="578" width="376" height="64" rx="8" fill="#E6EEFF" stroke="none" stroke-width="1"/>
+<text x="504" y="619" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="700" fill="#305DA7" letter-spacing="0">In pinned RAM</text>
+<rect x="718" y="595" width="19" height="30" rx="3" fill="#305DA7" stroke="none" stroke-width="1"/>
+<rect x="744" y="595" width="19" height="30" rx="3" fill="#305DA7" stroke="none" stroke-width="1"/>
+<polyline points="859,610 897,610 897,585 922.5,585.0" fill="none" stroke="#305DA7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="931,585 917.5,577.5 917.5,592.5" fill="#305DA7"/>
+<rect x="934" y="506" width="198" height="111" rx="9" fill="#102B37" stroke="none" stroke-width="1"/>
+<text x="1033.0" y="571.3" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="28" font-weight="700" fill="#FFFFFF" letter-spacing="0">Backward</text>
+<text x="68" y="701" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#314E5A" letter-spacing="-0.2">Blocks 1–41 keep five of seven key activations on GPU. Block 42 keeps all seven.</text>
+<text x="68" y="744" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="23" font-weight="500" fill="#314E5A" letter-spacing="-0.25">FIFO transfers weights and activations in request order over PCIe 4.0 ×4 in chunks up to 8 MiB.</text>
+<polyline points="68,789 1132,789" fill="none" stroke="#CBDBDF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="68" y="856" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#006D61" letter-spacing="0">02</text>
+<text x="124" y="856" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="33" font-weight="700" fill="#102B37" letter-spacing="0">Fuse operations that share inputs</text>
+<text x="1132" y="856" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#4E6874" letter-spacing="0">Every block</text>
+<rect x="68" y="905" width="145" height="80" rx="9" fill="#102B37" stroke="none" stroke-width="1"/>
+<text x="140.5" y="952.35" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#FFFFFF" letter-spacing="0">Attn. input</text>
+<rect x="68" y="995" width="145" height="84" rx="9" fill="#102B37" stroke="none" stroke-width="1"/>
+<text x="140.5" y="1044.35" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="21" font-weight="700" fill="#FFFFFF" letter-spacing="0">FFN input</text>
+<polyline points="213,945 256.5,945.0" fill="none" stroke="#006D61" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="265,945 251.5,937.5 251.5,952.5" fill="#006D61"/>
+<rect x="268" y="905" width="329" height="80" rx="9" fill="#DAF4E9" stroke="none" stroke-width="1"/>
+<text x="432.5" y="952.7" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="700" fill="#006D61" letter-spacing="0">3 LoRA down projections</text>
+<polyline points="597,945 685.5,945.0" fill="none" stroke="#006D61" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="694,945 680.5,937.5 680.5,952.5" fill="#006D61"/>
+<rect x="696" y="905" width="436" height="80" rx="10" fill="#EFF4F4" stroke="none" stroke-width="1"/>
+<text x="769" y="954" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="28" font-weight="700" fill="#006D61" letter-spacing="0">Q</text>
+<text x="914" y="954" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="28" font-weight="700" fill="#006D61" letter-spacing="0">K</text>
+<polyline points="841,922 841,968" fill="none" stroke="#CBDBDF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="1059" y="954" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="28" font-weight="700" fill="#006D61" letter-spacing="0">V</text>
+<polyline points="986,922 986,968" fill="none" stroke="#CBDBDF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="213,1037 256.5,1037.0" fill="none" stroke="#006D61" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="265,1037 251.5,1029.5 251.5,1044.5" fill="#006D61"/>
+<rect x="268" y="995" width="864" height="84" rx="9" fill="#102B37" stroke="none" stroke-width="1"/>
+<text x="368" y="1046" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="24" font-weight="700" fill="#FFFFFF" letter-spacing="0">Up · Gate</text>
+<text x="626" y="1046" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="24" font-weight="700" fill="#FFFFFF" letter-spacing="0">Add LoRA</text>
+<text x="877" y="1046" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="24" font-weight="700" fill="#C0F77C" letter-spacing="0">SiTU</text>
+<text x="1033" y="1046" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="24" font-weight="700" fill="#FFFFFF" letter-spacing="0">Output</text>
+<polyline points="464,1037 511.35,1037.0" fill="none" stroke="#8ADBC2" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="519,1037 506.85,1030.25 506.85,1043.75" fill="#8ADBC2"/>
+<polyline points="730,1037 800.35,1037.0" fill="none" stroke="#8ADBC2" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="808,1037 795.85,1030.25 795.85,1043.75" fill="#8ADBC2"/>
+<polyline points="936,1037 972.35,1037.0" fill="none" stroke="#8ADBC2" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="980,1037 967.85,1030.25 967.85,1043.75" fill="#8ADBC2"/>
+<text x="68" y="1128" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#314E5A" letter-spacing="-0.25">The trainer adds input gradients in V → K → Q order. One kernel runs the FFN row below the QKV row.</text>
+<polyline points="68,1173 1132,1173" fill="none" stroke="#CBDBDF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="68" y="1239" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="26" font-weight="700" fill="#006D61" letter-spacing="0">03</text>
+<text x="124" y="1239" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="33" font-weight="700" fill="#102B37" letter-spacing="0">Reuse attention workspace</text>
+<text x="1132" y="1239" text-anchor="end" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#4E6874" letter-spacing="0">24 heads in groups</text>
+<rect x="68" y="1286" width="260" height="90" rx="9" fill="#102B37" stroke="none" stroke-width="1"/>
+<text x="198.0" y="1339.75" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="25" font-weight="700" fill="#FFFFFF" letter-spacing="0">Compute dK, dV</text>
+<polyline points="328,1331 424.5,1331.0" fill="none" stroke="#006D61" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="433,1331 419.5,1323.5 419.5,1338.5" fill="#006D61"/>
+<rect x="436" y="1286" width="328" height="90" rx="9" fill="#DAF4E9" stroke="none" stroke-width="1"/>
+<text x="600.0" y="1339.75" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="25" font-weight="700" fill="#006D61" letter-spacing="0">Store score grad dS</text>
+<polyline points="764,1331 861.5,1331.0" fill="none" stroke="#006D61" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="870,1331 856.5,1323.5 856.5,1338.5" fill="#006D61"/>
+<rect x="873" y="1286" width="259" height="90" rx="9" fill="#102B37" stroke="none" stroke-width="1"/>
+<text x="1002.5" y="1339.75" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="25" font-weight="700" fill="#FFFFFF" letter-spacing="0">Get dQ from dS</text>
+<polyline points="1003,1377 1003,1414 196,1414 196.0,1388.35" fill="none" stroke="#006D61" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polygon points="196,1379 187.75,1393.85 204.25,1393.85" fill="#006D61"/>
+<rect x="373" y="1392" width="454" height="45" rx="9" fill="#FBFCFA" stroke="none" stroke-width="1"/>
+<text x="600.0" y="1422.2" text-anchor="middle" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="700" fill="#006D61" letter-spacing="0">Reuse buffer for next group</text>
+<text x="68" y="1482" text-anchor="start" font-family="Lato,Arial,sans-serif" font-size="22" font-weight="500" fill="#314E5A" letter-spacing="-0.2">Groups of six or eight heads overwrite the buffer only after dQ is complete.</text>
+</svg>

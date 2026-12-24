@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1584" viewBox="0 0 1120 1584" role="img" aria-label="MOSS 4K LoRA training algorithm"><title>MOSS 4K LoRA training algorithm</title><desc>Three memory budgets illustrate attention caching, split backpropagation, dQ buffer reuse and decompression inside SiTU.</desc>
+<rect x="0" y="0" width="1120" height="1584" rx="0" fill="#fbfcf9" stroke="none" stroke-width="1"/>
+<path d="M70 47h8l-6 21h-8Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#102b34" />
+<path d="M82 47h8l-6 21h-8Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#102b34" />
+<path d="M94 47h8l-6 21h-8Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#006e5b" />
+<path d="M106 47h8l-6 21h-8Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#39b694" />
+<text x="130" y="65" fill="#102b34" font-family="Lato, Arial, Noto Sans CJK KR, sans-serif" font-size="19.0" font-weight="800" text-anchor="start" letter-spacing="1.2" data-max="420" style="font-variant-numeric:tabular-nums">RS    /    MOSS–IMAGE     +     LoRA</text>
+<text x="1056" y="65" fill="#536b72" font-family="Fira Code, Consolas, monospace" font-size="18.0" font-weight="600" text-anchor="end" letter-spacing="-0.4" data-max="480" style="font-variant-numeric:tabular-nums">2026.12.17     /     METHODS</text>
+<path d="M64 89 L1056 89" fill="none" stroke="#102b34" stroke-width="2" stroke-dasharray="none"/>
+<text x="64" y="169" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="54.0" font-weight="900" text-anchor="start" letter-spacing="-2" data-max="992" style="font-variant-numeric:tabular-nums">How MOSS trains at 4K with less VRAM</text>
+<text x="64" y="221" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="24.0" font-weight="500" text-anchor="start" letter-spacing="-0.4" data-max="992" style="font-variant-numeric:tabular-nums">The trainer chooses which forward outputs to keep and when to restore them.</text>
+<path d="M64 1515 L1056 1515" fill="none" stroke="#d4dfdf" stroke-width="2" stroke-dasharray="none"/>
+<text x="64" y="1551" fill="#536b72" font-family="Lato, Arial, Noto Sans CJK KR, sans-serif" font-size="18.0" font-weight="750" text-anchor="start" letter-spacing="0.55" data-max="840" style="font-variant-numeric:tabular-nums">RTX 4070 Ti SUPER  ·  16,384 MiB     /     3840 × 2160     /     BF16     /     RANK 32</text>
+<text x="1056" y="1551" fill="#006e5b" font-family="Fira Code, Consolas, monospace" font-size="19.0" font-weight="600" text-anchor="end" letter-spacing="-0.4" data-max="130" style="font-variant-numeric:tabular-nums">MOSS   /   4K</text>
+<text x="64" y="299" fill="#006e5b" font-family="Fira Code, Consolas, monospace" font-size="18.0" font-weight="650" text-anchor="start" letter-spacing="0.45" data-max="992" style="font-variant-numeric:tabular-nums">01</text>
+<text x="117" y="300" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="30.0" font-weight="800" text-anchor="start" letter-spacing="-0.4" data-max="690" style="font-variant-numeric:tabular-nums">Cache attention outputs to save work</text>
+<text x="1056" y="300" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="19.0" font-weight="550" text-anchor="end" letter-spacing="-0.4" data-max="375" style="font-variant-numeric:tabular-nums">PyTorch cap 13,600 MiB</text>
+<rect x="64" y="328" width="992" height="67" rx="6" fill="#edf3f2" stroke="none" stroke-width="1"/>
+<text x="84" y="371" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="22.0" font-weight="750" text-anchor="start" letter-spacing="-0.4" data-max="94" style="font-variant-numeric:tabular-nums">Stock</text>
+<path d="M171 363 L198 363" fill="none" stroke="#102b34" stroke-width="3.2" stroke-dasharray="none"/>
+<path d="M207 363l-12.15 -6.4799999999999995l0 12.959999999999999Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#102b34" />
+<text x="229" y="371" fill="#b53629" font-family="Lato, Arial, sans-serif" font-size="22.0" font-weight="750" text-anchor="start" letter-spacing="-0.4" data-max="160" style="font-variant-numeric:tabular-nums">OOM at step 1</text>
+<path d="M392 363 L446 363" fill="none" stroke="#102b34" stroke-width="3.2" stroke-dasharray="none"/>
+<path d="M455 363l-12.15 -6.4799999999999995l0 12.959999999999999Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#102b34" />
+<text x="480" y="371" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="22.0" font-weight="700" text-anchor="start" letter-spacing="-0.4" data-max="294" style="font-variant-numeric:tabular-nums">Block inputs in RAM</text>
+<path d="M767 363 L815 363" fill="none" stroke="#102b34" stroke-width="3.2" stroke-dasharray="none"/>
+<path d="M824 363l-12.15 -6.4799999999999995l0 12.959999999999999Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#102b34" />
+<text x="1037" y="371" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="22.0" font-weight="800" text-anchor="end" letter-spacing="-0.4" data-max="204" style="font-variant-numeric:tabular-nums">71.540 s/step</text>
+<text x="64" y="453" fill="#2457ab" font-family="Lato, Arial, sans-serif" font-size="22.0" font-weight="750" text-anchor="start" letter-spacing="-0.4" data-max="210" style="font-variant-numeric:tabular-nums">Boost</text>
+<rect x="282" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="294.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="307" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="319.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="332" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="344.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="357" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="369.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="382" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="394.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="407" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="419.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="432" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="444.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="457" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="469.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="482" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="494.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="507" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="519.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="532" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="544.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="557" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="569.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="582" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="594.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="607" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="619.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="632" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="644.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="657" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="669.5" y="431" width="9.8" height="28" rx="1" fill="#2457ab" stroke="none" stroke-width="1"/>
+<rect x="682" y="431" width="9.8" height="28" rx="1" fill="#cbd7d8" stroke="none" stroke-width="1"/>
+<rect x="694.5" y="431" width="9.8" height="28" rx="1" fill="#cbd7d8" stroke="none" stroke-width="1"/>
+<rect x="707" y="431" width="9.8" height="28" rx="1" fill="#cbd7d8" stroke="none" stroke-width="1"/>
+<rect x="719.5" y="431" width="9.8" height="28" rx="1" fill="#cbd7d8" stroke="none" stroke-width="1"/>
+<rect x="732" y="431" width="9.8" height="28" rx="1" fill="#cbd7d8" stroke="none" stroke-width="1"/>
+<rect x="744.5" y="431" width="9.8" height="28" rx="1" fill="#cbd7d8" stroke="none" stroke-width="1"/>
+<rect x="757" y="431" width="9.8" height="28" rx="1" fill="#cbd7d8" stroke="none" stroke-width="1"/>
+<rect x="769.5" y="431" width="9.8" height="28" rx="1" fill="#cbd7d8" stroke="none" stroke-width="1"/>
+<rect x="782" y="431" width="9.8" height="28" rx="1" fill="#cbd7d8" stroke="none" stroke-width="1"/>
+<rect x="794.5" y="431" width="9.8" height="28" rx="1" fill="#cbd7d8" stroke="none" stroke-width="1"/>
+<text x="898" y="453" fill="#2457ab" font-family="Lato, Arial, Noto Sans CJK KR, sans-serif" font-size="20.0" font-weight="800" text-anchor="end" letter-spacing="-0.4" data-max="90" style="font-variant-numeric:tabular-nums">32/42</text>
+<text x="1056" y="453" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="19.0" font-weight="800" text-anchor="end" letter-spacing="-0.4" data-max="151" style="font-variant-numeric:tabular-nums">29.521 s/step</text>
+<text x="64" y="512" fill="#006e5b" font-family="Lato, Arial, sans-serif" font-size="22.0" font-weight="750" text-anchor="start" letter-spacing="-0.4" data-max="210" style="font-variant-numeric:tabular-nums">+ Lossless packing</text>
+<rect x="282" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="294.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="307" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="319.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="332" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="344.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="357" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="369.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="382" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="394.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="407" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="419.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="432" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="444.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="457" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="469.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="482" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="494.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="507" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="519.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="532" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="544.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="557" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="569.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="582" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="594.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="607" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="619.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="632" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="644.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="657" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="669.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="682" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="694.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="707" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="719.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="732" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="744.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="757" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="769.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="782" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<rect x="794.5" y="490" width="9.8" height="28" rx="1" fill="#006e5b" stroke="none" stroke-width="1"/>
+<text x="898" y="512" fill="#006e5b" font-family="Lato, Arial, Noto Sans CJK KR, sans-serif" font-size="20.0" font-weight="800" text-anchor="end" letter-spacing="-0.4" data-max="90" style="font-variant-numeric:tabular-nums">42/42</text>
+<text x="1056" y="512" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="19.0" font-weight="800" text-anchor="end" letter-spacing="-0.4" data-max="151" style="font-variant-numeric:tabular-nums">28.684 s/step</text>
+<text x="64" y="565" fill="#536b72" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="500" text-anchor="start" letter-spacing="-0.4" data-max="992" style="font-variant-numeric:tabular-nums">Each cell is a block. Color marks outputs kept in 10,240 MiB of activation RAM. Gray marks recomputation.</text>
+<text x="64" y="607" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="22.0" font-weight="700" text-anchor="start" letter-spacing="-0.4" data-max="600" style="font-variant-numeric:tabular-nums">Compression + faster attention backward</text>
+<text x="1056" y="607" fill="#006e5b" font-family="Lato, Arial, sans-serif" font-size="25.0" font-weight="850" text-anchor="end" letter-spacing="-0.4" data-max="326" style="font-variant-numeric:tabular-nums">26.927 s/step</text>
+<path d="M64 639 L1056 639" fill="none" stroke="#d4dfdf" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="64" y="696" fill="#006e5b" font-family="Fira Code, Consolas, monospace" font-size="18.0" font-weight="650" text-anchor="start" letter-spacing="0.45" data-max="992" style="font-variant-numeric:tabular-nums">02</text>
+<text x="117" y="697" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="30.0" font-weight="800" text-anchor="start" letter-spacing="-0.4" data-max="690" style="font-variant-numeric:tabular-nums">Split backpropagation to free workspace</text>
+<text x="1056" y="697" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="19.0" font-weight="550" text-anchor="end" letter-spacing="-0.4" data-max="375" style="font-variant-numeric:tabular-nums">7,168 MiB  ·  Activation RAM 13,312 MiB</text>
+<rect x="64" y="735" width="176" height="82" rx="8" fill="#dbf4e8" stroke="#d4dfdf" stroke-width="1.8"/>
+<text x="152" y="772" fill="#006e5b" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="162" style="font-variant-numeric:tabular-nums">Input X</text>
+<text x="152" y="800" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="160" style="font-variant-numeric:tabular-nums">Block start</text>
+<rect x="282" y="735" width="204" height="82" rx="8" fill="#ffffff" stroke="#d4dfdf" stroke-width="1.8"/>
+<text x="384" y="772" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="190" style="font-variant-numeric:tabular-nums">Attention</text>
+<text x="384" y="800" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="188" style="font-variant-numeric:tabular-nums">Compute Q, K, V</text>
+<rect x="531" y="735" width="247" height="82" rx="8" fill="#dbf4e8" stroke="#d4dfdf" stroke-width="1.8"/>
+<text x="654.5" y="772" fill="#006e5b" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="233" style="font-variant-numeric:tabular-nums">State M</text>
+<text x="654.5" y="800" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="231" style="font-variant-numeric:tabular-nums">After attention add</text>
+<rect x="824" y="735" width="232" height="82" rx="8" fill="#ffffff" stroke="#d4dfdf" stroke-width="1.8"/>
+<text x="940" y="772" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="218" style="font-variant-numeric:tabular-nums">FFN</text>
+<text x="940" y="800" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="216" style="font-variant-numeric:tabular-nums">Feedforward</text>
+<path d="M245 776 L269 776" fill="none" stroke="#102b34" stroke-width="3" stroke-dasharray="none"/>
+<path d="M277 776l-10.8 -5.76l0 11.52Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#102b34" />
+<path d="M491 776 L518 776" fill="none" stroke="#102b34" stroke-width="3" stroke-dasharray="none"/>
+<path d="M526 776l-10.8 -5.76l0 11.52Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#102b34" />
+<path d="M784 776 L811 776" fill="none" stroke="#102b34" stroke-width="3" stroke-dasharray="none"/>
+<path d="M819 776l-10.8 -5.76l0 11.52Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#102b34" />
+<path d="M152 818 L152 844" fill="none" stroke="#006e5b" stroke-width="3" stroke-dasharray="none"/>
+<path d="M152 852l5.759999999999999 -10.8l-11.52 7.053965563088755e-16Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#006e5b" />
+<path d="M384 818 L384 844" fill="none" stroke="#006e5b" stroke-width="3" stroke-dasharray="none"/>
+<path d="M384 852l5.759999999999999 -10.8l-11.52 7.053965563088755e-16Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#006e5b" />
+<path d="M654 818 L654 844" fill="none" stroke="#006e5b" stroke-width="3" stroke-dasharray="none"/>
+<path d="M654 852l5.759999999999999 -10.8l-11.52 7.053965563088755e-16Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#006e5b" />
+<rect x="64" y="854" width="992" height="83" rx="7" fill="#102b34" stroke="none" stroke-width="1"/>
+<text x="87" y="907" fill="#74e7c0" font-family="Lato, Arial, sans-serif" font-size="21.0" font-weight="850" text-anchor="start" letter-spacing="-0.4" data-max="90" style="font-variant-numeric:tabular-nums">RAM</text>
+<text x="194" y="907" fill="#ffffff" font-family="Lato, Arial, sans-serif" font-size="20.9" font-weight="650" text-anchor="start" letter-spacing="-0.4" data-max="527" style="font-variant-numeric:tabular-nums">42 inputs  +  6 attention outputs  +  42 intermediate states</text>
+<text x="1031" y="907" fill="#74e7c0" font-family="Lato, Arial, sans-serif" font-size="24.0" font-weight="800" text-anchor="end" letter-spacing="-0.4" data-max="292" style="font-variant-numeric:tabular-nums">17,094 → 13,130 MiB</text>
+<path d="M152 938v21h54 M384 938v21H206" stroke="#2457ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M206 959 L206 974" fill="none" stroke="#2457ab" stroke-width="3.2" stroke-dasharray="none"/>
+<path d="M206 983l6.479999999999999 -12.15l-12.959999999999999 7.935711258474848e-16Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#2457ab" />
+<path d="M654 938v21h259" stroke="#2457ab" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none" />
+<path d="M913 959 L913 974" fill="none" stroke="#2457ab" stroke-width="3.2" stroke-dasharray="none"/>
+<path d="M913 983l6.479999999999999 -12.15l-12.959999999999999 7.935711258474848e-16Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#2457ab" />
+<rect x="64" y="986" width="284" height="86" rx="8" fill="#e6eefc" stroke="#d4dfdf" stroke-width="1.8"/>
+<text x="206" y="1025" fill="#2457ab" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="270" style="font-variant-numeric:tabular-nums">Attention grad</text>
+<text x="206" y="1053" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="268" style="font-variant-numeric:tabular-nums">Restart at X</text>
+<rect x="420" y="986" width="280" height="86" rx="8" fill="#ffffff" stroke="#d4dfdf" stroke-width="1.8"/>
+<text x="560" y="1025" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="266" style="font-variant-numeric:tabular-nums">Free FFN buffers</text>
+<text x="560" y="1053" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="264" style="font-variant-numeric:tabular-nums">Release VRAM</text>
+<rect x="772" y="986" width="284" height="86" rx="8" fill="#e6eefc" stroke="#d4dfdf" stroke-width="1.8"/>
+<text x="914" y="1025" fill="#2457ab" font-family="Lato, Arial, sans-serif" font-size="23.0" font-weight="750" text-anchor="middle" letter-spacing="-0.4" data-max="270" style="font-variant-numeric:tabular-nums">FFN backward</text>
+<text x="914" y="1053" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="18.0" font-weight="500" text-anchor="middle" letter-spacing="-0.4" data-max="268" style="font-variant-numeric:tabular-nums">Restore M first</text>
+<path d="M765 1029 L716 1029" fill="none" stroke="#2457ab" stroke-width="3.2" stroke-dasharray="none"/>
+<path d="M707 1029l12.15 6.479999999999998l-1.5871422516949696e-15 -12.959999999999999Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#2457ab" />
+<path d="M413 1029 L364 1029" fill="none" stroke="#2457ab" stroke-width="3.2" stroke-dasharray="none"/>
+<path d="M355 1029l12.15 6.479999999999998l-1.5871422516949696e-15 -12.959999999999999Z" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round" fill="#2457ab" />
+<text x="64" y="1116" fill="#536b72" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="500" text-anchor="start" letter-spacing="-0.4" data-max="992" style="font-variant-numeric:tabular-nums">Read backward from the right. Only split backprop with compression finished six steps and saved a LoRA.</text>
+<path d="M64 1148 L1056 1148" fill="none" stroke="#d4dfdf" stroke-width="1.6" stroke-dasharray="none"/>
+<text x="64" y="1205" fill="#006e5b" font-family="Fira Code, Consolas, monospace" font-size="18.0" font-weight="650" text-anchor="start" letter-spacing="0.45" data-max="992" style="font-variant-numeric:tabular-nums">03</text>
+<text x="117" y="1206" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="30.0" font-weight="800" text-anchor="start" letter-spacing="-0.4" data-max="690" style="font-variant-numeric:tabular-nums">Group dQ by head and SiTU by tile</text>
+<text x="1056" y="1206" fill="#455f68" font-family="Lato, Arial, sans-serif" font-size="19.0" font-weight="550" text-anchor="end" letter-spacing="-0.4" data-max="375" style="font-variant-numeric:tabular-nums">6,144 MiB  ·  Activation RAM 13,312 MiB</text>
+<rect x="64" y="1240" width="485" height="167" rx="9" fill="#dbf4e8" stroke="none" stroke-width="1"/>
+<text x="87" y="1281" fill="#006e5b" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="800" text-anchor="start" letter-spacing="-0.4" data-max="442" style="font-variant-numeric:tabular-nums">dQ  /  Buffer</text>
+<text x="87" y="1323" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="21.0" font-weight="650" text-anchor="start" letter-spacing="-0.4" data-max="442" style="font-variant-numeric:tabular-nums">24 heads → 6 groups of 4</text>
+<text x="87" y="1379" fill="#006e5b" font-family="Lato, Arial, sans-serif" font-size="32.0" font-weight="850" text-anchor="start" letter-spacing="-0.4" data-max="442" style="font-variant-numeric:tabular-nums">1,143 → 190.5 MiB</text>
+<rect x="571" y="1240" width="485" height="167" rx="9" fill="#e6eefc" stroke="none" stroke-width="1"/>
+<text x="594" y="1281" fill="#2457ab" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="800" text-anchor="start" letter-spacing="-0.4" data-max="442" style="font-variant-numeric:tabular-nums">SiTU  /  Step time</text>
+<text x="594" y="1323" fill="#102b34" font-family="Lato, Arial, sans-serif" font-size="21.0" font-weight="650" text-anchor="start" letter-spacing="-0.4" data-max="442" style="font-variant-numeric:tabular-nums">BF16 input → Restore packed tiles in SiTU</text>
+<text x="594" y="1379" fill="#2457ab" font-family="Lato, Arial, sans-serif" font-size="32.0" font-weight="850" text-anchor="start" letter-spacing="-0.4" data-max="442" style="font-variant-numeric:tabular-nums">33.471 → 32.309 s/step</text>
+<text x="64" y="1451" fill="#536b72" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="500" text-anchor="start" letter-spacing="-0.4" data-max="992" style="font-variant-numeric:tabular-nums">Both SiTU tests grouped query gradients (dQ). Timing covers two steps after one warm-up step.</text>
+<text x="64" y="1486" fill="#536b72" font-family="Lato, Arial, sans-serif" font-size="20.0" font-weight="500" text-anchor="start" letter-spacing="-0.4" data-max="992" style="font-variant-numeric:tabular-nums">At the 6,144 MiB cap, PyTorch peaked at 5,966 MiB and the whole card reached 6,566 MiB.</text>
+</svg>
