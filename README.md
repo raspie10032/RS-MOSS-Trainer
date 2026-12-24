@@ -10,7 +10,7 @@ The Linux GUI lets you run stock LoRA, Ada Boost, and Blackwell Boost, prepare c
 
 [![English illustration of the training settings and sample log](docs/desktop-en.png)](docs/desktop.md)
 
-*English illustration of the [Korean interface](docs/desktop.png) with a sample log.*
+The [source version](https://github.com/raspie10032/RS-MOSS-Trainer/archive/refs/heads/main.zip) opens in **English** by default. Use the top-right menu to switch to **한국어**. The GUI remembers your choice. The illustration above shows a sample log.
 
 ## Training report · RTX 5060 Ti 16 GB
 

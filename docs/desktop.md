@@ -1,5 +1,7 @@
 # RS MOSS 학습기 GUI
 
+[최신 소스판](https://github.com/raspie10032/RS-MOSS-Trainer/archive/refs/heads/main.zip)은 처음 실행하면 영어로 열립니다. 오른쪽 위 **English** 메뉴에서 **한국어**를 선택하면 즉시 전환되고 다음 실행에도 유지됩니다.
+
 Linux 소스판에서 [Blackwell 손실 가속(MXFP8)](../experiments/uhd/MXFP8.md)을 선택할 수 있습니다. 같은 메뉴의 MXFP8 Dense 실험 프로필은 FFN Up/Gate에도 `scaled_mm`을 사용합니다. Dense는 FFN 활성값을 전송할 때 무손실 압축도 사용합니다. 두 모드 모두 MXFP8 양자화로 학습 결과가 달라집니다.
 
 **Full DiT**에서는 [MXFP8 Dense와 블록 입력 무손실 압축](../finetune/README.md)을 각각 선택합니다. 둘 다 기본값은 꺼짐입니다.

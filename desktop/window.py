@@ -1,5 +1,6 @@
 """Single-job RS MOSS desktop client. No CUDA context is created here."""
 from datetime import datetime
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -14,6 +15,7 @@ from PySide6.QtWidgets import (
     QProgressBar, QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget,
 )
 
+from .i18n import english, korean
 from .plan import Job, PROFILES, ROOT, discover, progress, supported, training_python
 
 
@@ -64,7 +66,13 @@ class Window(QMainWindow):
         header.addWidget(label("RS  /  MOSS", "brand"))
         header.addWidget(label("TRAINER", "subtitle"))
         header.addStretch()
-        header.addWidget(label("BF16    ·    결정론    ·    배치 1", "pill"))
+        header.addWidget(label("BF16    ·    Deterministic    ·    Batch 1", "pill"))
+        self.language = QComboBox()
+        self.language.setAccessibleName("Language / 언어")
+        self.language.addItem("English", "en")
+        self.language.addItem("한국어", "ko")
+        self.language.setCurrentIndex(1 if self.settings.value("language") == "ko" else 0)
+        header.addWidget(self.language)
         outer.addLayout(header)
         body = QHBoxLayout()
         body.setSpacing(16)
@@ -75,11 +83,11 @@ class Window(QMainWindow):
         left.setContentsMargins(0, 0, 0, 0)
         left.setSpacing(10)
         body.addWidget(self.controls, 11)
-        left.addWidget(label("실행 환경", "section"))
+        left.addWidget(label("Runtime", "section"))
         self.profile = QComboBox()
         for key, name in PROFILES.items():
             enabled = supported(key)
-            self.profile.addItem(name + ("" if enabled else "   ·   WSL2 필요"), key)
+            self.profile.addItem(name, key)
             self.profile.model().item(self.profile.count()-1).setEnabled(enabled)
         self.gpu = QComboBox()
         self.gpu.setEditable(True)
@@ -88,12 +96,12 @@ class Window(QMainWindow):
         self.gpu.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
         self.gpu.setEditText(self.settings.value("gpu", "0"))
         left.addWidget(self.profile)
-        gpu_row = row(self.gpu, button("GPU 갱신", self.scan_gpu))
+        gpu_row = row(self.gpu, button("Refresh GPUs", self.scan_gpu))
         gpu_row.layout().setStretch(0, 1)
         left.addWidget(gpu_row)
         self.tabs = QTabWidget()
         left.addWidget(self.tabs, 1)
-        for title in ("데이터와 모델", "학습 설정"):
+        for title in ("Data and models", "Training settings"):
             scroll = QScrollArea()
             scroll.setWidgetResizable(True)
             pane = QWidget()
@@ -108,60 +116,60 @@ class Window(QMainWindow):
             else:
                 self.params = form
         for key, title, hint in (
-            ("dataset", "데이터", "이미지와 같은 이름의 .txt"),
-            ("output", "실행 폴더", "상위 폴더를 고르면 새 경로 생성"),
+            ("dataset", "Dataset", "Matching .txt caption for each image"),
+            ("output", "Run directory", "Select a parent for the new run"),
             ("dit", "DiT", "MOSS Image Base"),
-            ("encoder", "텍스트 인코더", "Qwen3.5 9B"),
+            ("encoder", "Text encoder", "Qwen3.5 9B"),
             ("vae", "VAE", "FLUX.2"),
-            ("tokenizer", "토크나이저", "선택 · 비우면 자동 다운로드"),
-            ("python", "학습 Python", "python 또는 python.exe"),
-            ("resume", "재개 상태", "선택 · 신뢰하는 본인 작업만"),
+            ("tokenizer", "Tokenizer", "Optional · Auto-download if blank"),
+            ("python", "Training Python", "python or python.exe"),
+            ("resume", "Resume state", "Optional · Only load your own trusted runs"),
         ):
             edit = QLineEdit()
             edit.setPlaceholderText(hint)
             self.fields[key] = edit
-            self.paths[key] = row(edit, button("찾기", lambda k=key: self.browse(k)))
+            self.paths[key] = row(edit, button("Browse", lambda k=key: self.browse(k)))
             self.files.addRow(title, self.paths[key])
-        self.files.addRow(row(button("모델 폴더 검색", self.detect),
-                              button("설정 불러오기", self.load_job)))
+        self.files.addRow(row(button("Scan model folder", self.detect),
+                              button("Load settings", self.load_job)))
         self.note = label("", "note")
         self.files.addRow(self.note)
         for key, title, value in (
-            ("epochs", "총 에포크", 1), ("rank", "Rank", 32), ("alpha", "Alpha", 32),
-            ("lr", "학습률", "0.0001"), ("seed", "시드", 42), ("resolution", "기준 해상도", 1024),
-            ("limit", "VRAM 한도 (MiB)", 13312), ("ram", "중간값 RAM (MiB)", 13312),
-            ("reserve", "추가 VRAM 여유 (MiB)", 0),
+            ("epochs", "Total epochs", 1), ("rank", "Rank", 32), ("alpha", "Alpha", 32),
+            ("lr", "Learning rate", "0.0001"), ("seed", "Seed", 42), ("resolution", "Base resolution", 1024),
+            ("limit", "VRAM limit (MiB)", 13312), ("ram", "Activation RAM (MiB)", 13312),
+            ("reserve", "Extra VRAM headroom (MiB)", 0),
         ):
             self.fields[key] = QLineEdit(str(value))
             self.params.addRow(title, self.fields[key])
-        self.fields["reserve"].setToolTip("GPU에 보관할 중간값을 정할 때 이만큼 더 비워 둡니다. 0이면 기존 방식입니다.")
+        self.fields["reserve"].setToolTip("Leave this much extra VRAM free when choosing which activations to keep on the GPU. Use 0 for the default behavior.")
         self.route = QComboBox()
-        for key, name in (("auto", "자동 선택"), ("split", "무손실 분할"), ("raw", "무압축 전송"),
-                          ("resident", "GPU 상주")):
+        for key, name in (("auto", "Automatic"), ("split", "Lossless split"), ("raw", "Uncompressed transfer"),
+                          ("resident", "Keep on GPU")):
             self.route.addItem(name, key)
-        self.params.addRow("FP32 마스터", self.route)
-        self.mx = QCheckBox("Blackwell 손실 가속 · MXFP8 Dense (SM120 실험)")
-        self.compress = QCheckBox("블록 입력 무손실 압축")
+        self.params.addRow("FP32 master weights", self.route)
+        self.mx = QCheckBox("Blackwell Lossy Boost · MXFP8 Dense (SM120, experimental)")
+        self.compress = QCheckBox("Compress block inputs losslessly")
         self.params.addRow(self.mx)
         self.params.addRow(self.compress)
-        self.save = QCheckBox("에포크마다 재개 상태도 저장")
+        self.save = QCheckBox("Save resume state after each epoch")
         self.params.addRow(self.save)
-        self.save_hint = label("가중치는 매 에포크 저장합니다. 재개 시 완료한 에포크를 포함한 총횟수를 입력하세요.", "note")
+        self.save_hint = label("Weights are saved every epoch. When resuming, include completed epochs in the total.", "note")
         self.params.addRow(self.save_hint)
-        self.preview = button("명령 확인", self.show_plan)
-        self.start = button("학습 시작", self.launch, "primary")
+        self.preview = button("Preview command", self.show_plan)
+        self.start = button("Start training", self.launch, "primary")
         left.addWidget(row(self.preview, self.start))
         right = QVBoxLayout()
         right.setSpacing(10)
         body.addLayout(right, 10)
         status = QHBoxLayout()
-        status.addWidget(label("실행 기록", "section"))
+        status.addWidget(label("Run log", "section"))
         status.addStretch()
-        self.watch = button("기존 로그 열기", self.open_log)
+        self.watch = button("Open log", self.open_log)
         status.addWidget(self.watch)
         right.addLayout(status)
-        self.status = label("대기 중", "status")
-        self.info = label("학습을 시작하거나 기존 로그를 선택하세요.", "note")
+        self.status = label("Idle", "status")
+        self.info = label("Start training or open an existing log.", "note")
         self.bar = QProgressBar()
         self.bar.setRange(0, 1000)
         self.bar.setTextVisible(False)
@@ -171,9 +179,9 @@ class Window(QMainWindow):
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
         self.log.setMaximumBlockCount(350)
-        self.log.setPlaceholderText("이곳에 학습 로그가 표시됩니다.")
+        self.log.setPlaceholderText("Training logs will appear here.")
         right.addWidget(self.log, 1)
-        self.stop = button("실행 중단", self.cancel, "stop")
+        self.stop = button("Stop run", self.cancel, "stop")
         self.stop.setEnabled(False)
         right.addWidget(self.stop)
         self.timer = QTimer(self)
@@ -188,8 +196,51 @@ class Window(QMainWindow):
             if remembered and Path(remembered).exists():
                 self.fields[key].setText(remembered)
         self.new_run(self.settings.value("parent", os.getenv("MOSS_OUTPUT", str(ROOT / "runs"))))
+        self.gpu_details = {}
+        self.status_message = "Idle"
+        self.status_args = {}
+        self.bind_translations()
+        self.change_language()
+        self.language.currentIndexChanged.connect(self.change_language)
         self.switch()
         self.scan_gpu()
+
+    def bind_translations(self):
+        # Capture only fixed UI strings, never editable values or log contents.
+        self.translations = []
+        for cls in (QLabel, QPushButton, QCheckBox):
+            for widget in self.findChildren(cls):
+                if widget not in (self.info, self.status, self.note) and widget.text():
+                    self.translations.append((widget.setText, widget.text()))
+        for edit in (*self.fields.values(), self.log):
+            if edit.placeholderText():
+                self.translations.append((edit.setPlaceholderText, edit.placeholderText()))
+        reserve = self.fields["reserve"]
+        self.translations.append((reserve.setToolTip, reserve.toolTip()))
+        for index in range(self.tabs.count()):
+            self.translations.append((partial(self.tabs.setTabText, index), self.tabs.tabText(index)))
+        for index in range(self.route.count()):
+            self.translations.append((partial(self.route.setItemText, index), self.route.itemText(index)))
+
+    def change_language(self):
+        language = self.language.currentData()
+        self.settings.setValue("language", language)
+        self.ui = korean if language == "ko" else english
+        for setter, source in self.translations:
+            setter(self.ui(source))
+        for index in range(self.profile.count()):
+            key = self.profile.itemData(index)
+            suffix = "" if supported(key) else self.ui("   ·   Requires WSL2")
+            self.profile.setItemText(index, self.ui(PROFILES[key]) + suffix)
+        self.update_gpu_labels(self.selected_gpu())
+        self.profile_text()
+        self.set_status(self.status_message, **self.status_args)
+        if self.log_path is None:
+            self.info.setText(self.ui("Start training or open an existing log."))
+
+    def set_status(self, message, **args):
+        self.status_message, self.status_args = message, args
+        self.status.setText(self.ui(message).format(**args))
 
     def new_run(self, parent):
         self.fields["output"].setText(str(Path(parent) / datetime.now().strftime("MOSS-%Y%m%d-%H%M%S")))
@@ -217,11 +268,17 @@ class Window(QMainWindow):
                 continue
             idx, name, uuid, free = fields
             name = name.removeprefix("NVIDIA GeForce ")
-            if self.gpu.findData(uuid) < 0:
-                self.gpu.addItem("", uuid)
-            self.gpu.setItemText(self.gpu.findData(uuid), f"{idx}   {name}   ·   여유 {free} MiB")
+            self.gpu_details[uuid] = (idx, name, free)
             if selected == idx:
                 selected = uuid
+        self.update_gpu_labels(selected)
+
+    def update_gpu_labels(self, selected):
+        for uuid, (idx, name, free) in self.gpu_details.items():
+            if self.gpu.findData(uuid) < 0:
+                self.gpu.addItem("", uuid)
+            text = self.ui("{idx}   {name}   ·   {free} MiB free").format(idx=idx, name=name, free=free)
+            self.gpu.setItemText(self.gpu.findData(uuid), text)
         index = self.gpu.findData(selected)
         if index >= 0:
             self.gpu.setCurrentIndex(index)
@@ -236,8 +293,6 @@ class Window(QMainWindow):
         for key in ("dit", "encoder", "tokenizer", "resume"):
             self.files.setRowVisible(self.paths[key], not ((full and key in ("encoder", "tokenizer")) or
                                                           (cache and key in ("dit", "resume"))))
-        self.files.labelForField(self.paths["dataset"]).setText("캐시 폴더" if full else "데이터")
-        self.fields["dataset"].setPlaceholderText("VAE + TE 캐시 쌍" if full else "이미지와 같은 이름의 .txt")
         self.fields["resume"].clear()
         for key in ("rank", "alpha", "epochs", "lr", "limit", "ram", "reserve", "resolution"):
             enabled = {"rank": not full and not cache, "alpha": not full and not cache,
@@ -249,16 +304,23 @@ class Window(QMainWindow):
         self.params.setRowVisible(self.compress, full)
         self.params.setRowVisible(self.save, not cache)
         self.params.setRowVisible(self.save_hint, not cache)
-        self.start.setText("캐시 만들기" if cache else "학습 시작")
-        self.note.setText("하위 폴더까지 학습합니다. 전체 가중치 저장에 에포크당 약 9.47 GiB가 필요합니다." if full else
-                          "MXFP8 양자화로 학습 결과가 달라집니다. 생성 품질은 미검증입니다." if mode in ("blackwell_pack", "blackwell_dense") else
-                          "이미지 폴더에 캐시를 씁니다. 캡션 변경 시 이전 캐시와 분리하세요.")
+        self.profile_text()
+
+    def profile_text(self):
+        mode = self.profile.currentData()
+        cache, full = mode == "cache", mode == "full"
+        self.files.labelForField(self.paths["dataset"]).setText(self.ui("Cache directory") if full else self.ui("Dataset"))
+        self.fields["dataset"].setPlaceholderText(self.ui("Paired VAE and text encoder caches") if full else self.ui("Matching .txt caption for each image"))
+        self.start.setText(self.ui("Build cache") if cache else self.ui("Start training"))
+        self.note.setText(self.ui("Training includes all subfolders. Full weights require about 9.47 GiB per epoch.") if full else
+                          self.ui("MXFP8 quantization changes training results. Image quality has not been verified.") if mode in ("blackwell_pack", "blackwell_dense") else
+                          self.ui("Caches are written to the image folder. Keep old caches separate if you edit captions."))
 
     def browse(self, key):
         if key in ("dataset", "output", "tokenizer") or (key == "resume" and self.profile.currentData() != "full"):
-            value = QFileDialog.getExistingDirectory(self, "폴더 선택")
+            value = QFileDialog.getExistingDirectory(self, self.ui("Select folder"))
         else:
-            value = QFileDialog.getOpenFileName(self, "파일 선택")[0]
+            value = QFileDialog.getOpenFileName(self, self.ui("Select file"))[0]
         if value:
             if key == "output":
                 self.new_run(value)
@@ -266,22 +328,22 @@ class Window(QMainWindow):
                 self.fields[key].setText(value)
 
     def detect(self):
-        folder = QFileDialog.getExistingDirectory(self, "모델 폴더 또는 ComfyUI/models 선택")
+        folder = QFileDialog.getExistingDirectory(self, self.ui("Select the model folder or ComfyUI/models"))
         if folder:
             found = discover(folder)
             for key, value in found.items():
                 self.fields[key].setText(value)
-            self.note.setText("검색 결과  ·  " + (", ".join(found) or "알려진 파일명이 없습니다. 직접 선택하세요."))
+            self.note.setText(self.ui("Scan results  ·  ") + (", ".join(found) or self.ui("No known filenames found. Select the files manually.")))
 
     def load_job(self):
-        filename = QFileDialog.getOpenFileName(self, "설정 선택", "", "Settings (settings.json)")[0]
+        filename = QFileDialog.getOpenFileName(self, self.ui("Select settings"), "", "Settings (settings.json)")[0]
         if not filename:
             return
         try:
             job = Job(**json.loads(Path(filename).read_text(encoding="utf8")))
             idx = self.profile.findData(job.profile)
             if idx < 0 or not self.profile.model().item(idx).isEnabled():
-                raise ValueError("이 환경에서 사용할 수 없는 프로필입니다.")
+                raise ValueError(self.ui("This profile is unavailable on this system."))
             self.profile.setCurrentIndex(idx)
             # Keep the local interpreter/GPU, and never silently load a resume file.
             for key, edit in self.fields.items():
@@ -294,7 +356,7 @@ class Window(QMainWindow):
             self.save.setChecked(job.save_state)
             self.new_run(Path(filename).parent.parent)
         except (OSError, TypeError, ValueError) as error:
-            QMessageBox.warning(self, "설정 확인", str(error))
+            QMessageBox.warning(self, self.ui("Check settings"), str(error))
 
     def job(self):
         args = {}
@@ -307,7 +369,7 @@ class Window(QMainWindow):
                 args[key] = {"lr": float, "alpha": float}.get(key, int if key in
                     ("epochs", "rank", "resolution", "limit", "ram", "reserve", "seed") else str)(value)
             except ValueError:
-                raise ValueError(f"{key} 입력값을 확인하세요.") from None
+                raise ValueError(self.ui("Check the value for {key}.").format(key=key)) from None
         return Job(profile=self.profile.currentData(), gpu=self.selected_gpu(), route=self.route.currentData(),
                    mxfp8_dense=self.mx.isChecked() and self.profile.currentData() == "full",
                    compress_inputs=self.compress.isChecked() and self.profile.currentData() == "full",
@@ -317,39 +379,39 @@ class Window(QMainWindow):
         try:
             job = self.job()
             cmd = subprocess.list2cmdline(job.argv()) if os.name == "nt" else shlex.join(job.argv())
-            info = [f"작업 폴더  {job.cwd}", f"데이터  {job.data}", f"실행 폴더  {job.run}"]
+            info = [self.ui("Working directory  {job.cwd}").format(job=job), self.ui("Dataset  {job.data}").format(job=job), self.ui("Run directory  {job.run}").format(job=job)]
             info.extend(f"{k}={v}" for k, v in job.environment().items() if k.startswith(("MOSS_", "CUDA_")))
             try:
-                job.validate()
-                state = "입력 확인 완료"
+                job.validate(translate=self.ui)
+                state = self.ui("Settings validated")
             except ValueError as error:
                 state = str(error)
             box = QMessageBox(self)
-            box.setWindowTitle("실행 미리보기")
+            box.setWindowTitle(self.ui("Command preview"))
             box.setTextFormat(Qt.PlainText)
             box.setText(state)
             box.setInformativeText("\n".join(info))
             box.setDetailedText(cmd)
             box.exec()
         except (ValueError, OSError) as error:
-            QMessageBox.warning(self, "설정 확인", str(error))
+            QMessageBox.warning(self, self.ui("Check settings"), str(error))
 
     def launch(self):
         if self.process:
             return
         try:
             job = self.job()
-            job.validate()
+            job.validate(translate=self.ui)
             if job.profile == "full":
-                size = "28.41 GiB (재개 상태 포함)" if job.save_state else "9.47 GiB"
-                if QMessageBox.question(self, "전체 파인튜닝",
-                        f"{job.data} 아래 모든 캐시 쌍으로 전체 DiT를 학습할까요?\n"
-                        f"에포크당 약 {size}를 저장합니다.\n{job.run}") != QMessageBox.Yes:
+                size = self.ui("28.41 GiB (including resume state)") if job.save_state else "9.47 GiB"
+                if QMessageBox.question(self, self.ui("Full fine-tuning"),
+                        self.ui("Train the full DiT on all cache pairs under {job.data}?\n").format(job=job)
+                        + self.ui("Each epoch saves about {size} to\n{job.run}").format(size=size, job=job)) != QMessageBox.Yes:
                     return
                 self.sample_count = sum(1 for p in job.data.rglob("*_moss_te.npz") if p.is_file())
-            job.prepare()
+            job.prepare(translate=self.ui)
         except (ValueError, TypeError, OSError) as error:
-            QMessageBox.warning(self, "시작할 수 없습니다", str(error))
+            QMessageBox.warning(self, self.ui("Cannot start"), str(error))
             return
         for key in ("python", "dit", "encoder", "vae", "tokenizer"):
             self.settings.setValue(key, self.fields[key].text())
@@ -359,7 +421,7 @@ class Window(QMainWindow):
         self.stop.setEnabled(True)
         self.watch.setEnabled(False)
         self.stopping = False
-        self.follow(job.run / "train.log", "시작 중")
+        self.follow(job.run / "train.log", "Starting")
         if job.profile == "full":
             self.total = self.sample_count * job.epochs
         proc = self.process = QProcess(self)
@@ -370,7 +432,7 @@ class Window(QMainWindow):
         proc.setWorkingDirectory(str(job.cwd))
         proc.setProcessChannelMode(QProcess.MergedChannels)
         proc.setStandardOutputFile(str(self.log_path))
-        proc.started.connect(lambda: self.status.setText("실행 중"))
+        proc.started.connect(lambda: self.set_status("Running"))
         proc.errorOccurred.connect(self.failed)
         proc.finished.connect(self.finished)
         exe, *argv = job.argv()
@@ -379,7 +441,7 @@ class Window(QMainWindow):
     def follow(self, path, title):
         self.log_path = path
         self.total = None
-        self.status.setText(title)
+        self.set_status(title)
         self.info.setText(path.name)
         self.bar.setValue(0)
         self.log.clear()
@@ -388,9 +450,9 @@ class Window(QMainWindow):
         self.timer.start()
 
     def open_log(self):
-        filename = QFileDialog.getOpenFileName(self, "읽기 전용 로그", "", "Logs (*.log *.jsonl *.txt);;All (*)")[0]
+        filename = QFileDialog.getOpenFileName(self, self.ui("Open read-only log"), "", "Logs (*.log *.jsonl *.txt);;All (*)")[0]
         if filename:
-            self.follow(Path(filename), "읽기 전용")
+            self.follow(Path(filename), "Read only")
 
     def refresh_log(self):
         try:
@@ -446,16 +508,16 @@ class Window(QMainWindow):
         self.process.deleteLater()
         self.process = None
         if self.stopping:
-            self.status.setText("중단됨")
+            self.set_status("Stopped")
         elif code == 0 and exit_status == QProcess.NormalExit:
-            self.status.setText("완료")
+            self.set_status("Completed")
             self.bar.setValue(1000)
         else:
-            self.status.setText(f"실행 실패  ·  {code}")
+            self.set_status("Run failed  ·  {code}", code=code)
         self.new_run(self.log_path.parent.parent)
 
     def cancel(self):
-        if self.process and QMessageBox.question(self, "실행 중단", "저장되지 않은 스텝은 사라집니다. 중단할까요?") == QMessageBox.Yes and self.process:
+        if self.process and QMessageBox.question(self, self.ui("Stop run"), self.ui("Unsaved steps will be lost. Stop the run?")) == QMessageBox.Yes and self.process:
             self.stopping = True
             self.stop.setEnabled(False)
             self.process.terminate()
@@ -465,7 +527,7 @@ class Window(QMainWindow):
     def closeEvent(self, event):
         if self.process:
             event.ignore()
-            QMessageBox.information(self, "학습 실행 중", "완료 후 닫거나 실행 중단을 먼저 눌러주세요.")
+            QMessageBox.information(self, self.ui("Training in progress"), self.ui("Wait for training to finish or stop the run before closing."))
         else:
             if self.probe.state() != QProcess.NotRunning:
                 self.probe.kill()
@@ -477,6 +539,6 @@ def main():
     app = QApplication(sys.argv)
     window = Window()
     if len(sys.argv) == 3 and sys.argv[1] == "--log":
-        window.follow(Path(sys.argv[2]), "읽기 전용")
+        window.follow(Path(sys.argv[2]), "Read only")
     window.show()
     return app.exec()

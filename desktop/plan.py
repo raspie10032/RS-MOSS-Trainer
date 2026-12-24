@@ -7,16 +7,18 @@ from pathlib import Path
 import re
 import sys
 
+from .i18n import english
+
 ROOT = Path(__file__).resolve().parents[1]
 UHD = ROOT / "experiments" / "uhd"
 PROFILES = {
     "stock": "LoRA   ·   Stock",
     "ada": "LoRA   ·   Ada Boost",
     "blackwell": "LoRA   ·   Blackwell Boost",
-    "blackwell_pack": "LoRA   ·   Blackwell 손실 가속 (MXFP8)",
-    "blackwell_dense": "LoRA   ·   Blackwell 손실 가속 (MXFP8 Dense 실험)",
-    "cache": "Full DiT   ·   캐시 만들기",
-    "full": "Full DiT   ·   파인튜닝",
+    "blackwell_pack": "LoRA   ·   Blackwell Lossy Boost (MXFP8)",
+    "blackwell_dense": "LoRA   ·   Blackwell Lossy Boost (MXFP8 Dense, experimental)",
+    "cache": "Full DiT   ·   Build cache",
+    "full": "Full DiT   ·   Fine-tune",
 }
 FILES = {
     "dit": ("diffusion_models", "moss_image_base_bf16.safetensors"),
@@ -114,62 +116,62 @@ class Job:
     def data(self):
         return Path(self.dataset).expanduser().absolute()
 
-    def validate(self, platform=sys.platform):
+    def validate(self, platform=sys.platform, *, translate=english):
         if not supported(self.profile, platform):
-            raise ValueError("이 프로필은 Linux용입니다. Windows에서는 WSL2 안에서 GUI를 실행하세요.")
+            raise ValueError(translate("This profile requires Linux. On Windows, run the GUI inside WSL2."))
         if not re.fullmatch(r"[0-9]+|GPU-[a-fA-F0-9-]+", self.gpu):
-            raise ValueError("GPU 번호 하나 또는 GPU UUID를 입력하세요.")
+            raise ValueError(translate("Enter a single GPU index or GPU UUID."))
         if not self.output or self.run.exists() or self.run.is_symlink():
-            raise ValueError("결과 폴더는 아직 존재하지 않는 새 경로로 지정하세요.")
-        required = {"학습 Python": self.python, "VAE": self.vae}
+            raise ValueError(translate("Choose a new output directory that does not already exist."))
+        required = {"Training Python": self.python, "VAE": self.vae}
         if self.profile != "cache":
             required["DiT"] = self.dit
         if self.profile != "full":
-            required["텍스트 인코더"] = self.encoder
+            required["Text encoder"] = self.encoder
             if self.tokenizer and not Path(self.tokenizer).expanduser().is_dir():
-                raise ValueError("토크나이저 폴더를 확인하세요.")
+                raise ValueError(translate("Check the tokenizer directory."))
         for key, value in required.items():
             if not value or not Path(value).expanduser().is_file():
-                raise ValueError(f"{key} 파일을 확인하세요.")
+                raise ValueError(translate("Check the file path for {key}.").format(key=translate(key)))
         if not self.dataset or not self.data.is_dir():
-            raise ValueError("데이터 폴더를 확인하세요.")
+            raise ValueError(translate("Check the dataset directory."))
         if self.profile == "full":
             if not any(self.data.rglob("*_moss_te.npz")):
-                raise ValueError("캐시가 없습니다. 먼저 Full DiT 캐시를 만드세요.")
+                raise ValueError(translate("No cache found. Build the Full DiT cache first."))
             if self.route not in ("auto", "raw", "split", "resident"):
-                raise ValueError("마스터 전송 방식을 확인하세요.")
+                raise ValueError(translate("Check the master weight transfer mode."))
         else:
             if not any(p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".bmp") and p.is_file()
                        for p in self.data.iterdir()):
-                raise ValueError("폴더 바로 아래에 학습 이미지가 필요합니다.")
+                raise ValueError(translate("Place training images directly in the selected directory."))
             if self.resolution < 256 or self.resolution % 16:
-                raise ValueError("해상도는 256 이상, 16의 배수로 입력하세요.")
+                raise ValueError(translate("Resolution must be a multiple of 16 and at least 256."))
         if not 0 <= self.seed < 2**32:
-            raise ValueError("시드는 0~4,294,967,295 범위로 입력하세요.")
+            raise ValueError(translate("Enter a seed between 0 and 4,294,967,295."))
         if self.profile != "cache":
             if not (self.epochs > 0 and 0 < self.lr <= 1):
-                raise ValueError("에포크와 학습률을 확인하세요.")
+                raise ValueError(translate("Check the epoch count and learning rate."))
             if self.resume:
                 path = Path(self.resume).expanduser()
                 if self.profile == "full":
                     if not path.is_file() or not path.name.endswith(".state.safetensors"):
-                        raise ValueError("재개할 state.safetensors 파일을 확인하세요.")
+                        raise ValueError(translate("Check the state.safetensors file selected for resuming."))
                 elif not (path / "train_state.json").is_file():
-                    raise ValueError("재개할 상태 폴더에 train_state.json이 필요합니다.")
+                    raise ValueError(translate("The resume directory must contain train_state.json."))
         if self.cwd == UHD and not (self.rank > 0 and 0 < self.alpha < math.inf):
-            raise ValueError("Rank와 Alpha는 양수여야 합니다.")
+            raise ValueError(translate("Rank and alpha must both be positive."))
         if self.profile != "cache" and self.limit <= 0:
-            raise ValueError("VRAM 한도를 확인하세요.")
+            raise ValueError(translate("Check the VRAM limit."))
         if self.profile in ("ada", "blackwell", "blackwell_pack", "blackwell_dense") and self.ram < 256:
-            raise ValueError("중간값 RAM은 최소 256 MiB입니다.")
+            raise ValueError(translate("Activation RAM must be at least 256 MiB."))
         if self.profile in ("ada", "blackwell", "blackwell_pack", "blackwell_dense") and not 0 <= self.reserve < self.limit:
-            raise ValueError("추가 여유분은 0 이상, VRAM 한도 미만으로 입력하세요.")
+            raise ValueError(translate("Extra VRAM headroom must be nonnegative and below the VRAM limit."))
         if not (self.cwd / ".runtime/revision").is_file():
-            raise ValueError(f"{self.cwd} 폴더에서 먼저 python bootstrap.py를 실행하세요.")
+            raise ValueError(translate("Run python bootstrap.py in {self.cwd} first.").format(self=self))
         if self.profile in ("ada", "blackwell", "blackwell_pack", "blackwell_dense"):
             for name in ("kv.so", "ada_dstream.so"):
                 if not (UHD / "rs_moss/build" / name).is_file():
-                    raise ValueError(f"{name} 빌드가 필요합니다. experiments/uhd/ADA.md를 확인하세요.")
+                    raise ValueError(translate("Build {name} first. See experiments/uhd/ADA.md.").format(name=name))
 
     def environment(self):
         env = {k: v for k, v in os.environ.items() if not k.startswith("MOSS_")}
@@ -220,8 +222,8 @@ class Job:
                       "blackwell_dense": ["boost", "--blackwell", "--gb206", "linear8-dense"],
                       "blackwell_pack": ["boost", "--blackwell", "--gb206", "linear8-pack"]}[self.profile]
 
-    def prepare(self):
-        self.validate()
+    def prepare(self, *, translate=english):
+        self.validate(translate=translate)
         self.run.mkdir(mode=0o700, parents=True, exist_ok=False)
         if self.profile != "full":
             template = (ROOT / "examples/dataset.toml").read_text(encoding="utf-8")

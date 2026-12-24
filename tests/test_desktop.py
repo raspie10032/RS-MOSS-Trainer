@@ -141,6 +141,43 @@ except ImportError:
 class WindowTests(unittest.TestCase):
     setUp = JobTests.setUp
 
+    def test_language_switch_and_restart(self):
+        app = QApplication.instance() or QApplication([])
+        path = str(self.root / "language.ini")
+        w = Window(QSettings(path, QSettings.IniFormat))
+        self.addCleanup(w.close)
+        w.probe.waitForFinished(2000)
+        self.assertEqual(w.language.currentData(), "en")
+        self.assertEqual(w.start.text(), "Start training")
+        for k, field in w.fields.items():
+            field.setText(str(getattr(self.job, k)))
+        w.gpu.setEditText("17")
+        w.route.setCurrentIndex(1)
+        for key in plan.PROFILES:
+            w.profile.setCurrentIndex(w.profile.findData(key))
+            w.fields["resume"].setText("재개/state.safetensors")
+            job = w.job()
+            argv = job.argv()
+            w.language.setCurrentIndex(1)
+            self.assertEqual(w.tabs.tabText(1), "학습 설정")
+            self.assertEqual(w.start.text(), "캐시 만들기" if key == "cache" else "학습 시작")
+            self.assertEqual(w.job(), job)
+            self.assertEqual(w.job().argv(), argv)
+            self.assertEqual(w.selected_gpu(), "17")
+            with self.assertRaisesRegex(ValueError, "GPU 번호"):
+                replace(job, gpu="invalid").validate(platform="linux", translate=w.ui)
+            w.language.setCurrentIndex(0)
+            self.assertEqual(w.job(), job)
+            self.assertEqual(w.tabs.tabText(1), "Training settings")
+        w.language.setCurrentIndex(1)
+        w.settings.sync()
+        w.close()
+        reopened = Window(QSettings(path, QSettings.IniFormat))
+        self.addCleanup(reopened.close)
+        reopened.probe.waitForFinished(2000)
+        self.assertEqual(reopened.language.currentData(), "ko")
+        self.assertEqual(reopened.start.text(), "학습 시작")
+
     def test_fields_and_worker(self):
         app = QApplication.instance() or QApplication([])
         w = Window(QSettings(str(self.root / "test.ini"), QSettings.IniFormat))
@@ -169,9 +206,9 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(w.job().rank, 64)
         self.assertEqual(w.job().resume, "")
         self.assertNotEqual(w.job().run, self.job.run)
-        for suffix, code, expected in (("done", "print('finished')", "완료"),
-                                       ("failed", "raise SystemExit(7)", "실행 실패"),
-                                       ("stop", "import time; time.sleep(12)", "중단됨")):
+        for suffix, code, expected in (("done", "print('finished')", "Completed"),
+                                       ("failed", "raise SystemExit(7)", "Run failed"),
+                                       ("stop", "import time; time.sleep(12)", "Stopped")):
             w.fields["output"].setText(str(self.root / suffix))
             with patch.object(plan.Job, "argv", return_value=[sys.executable, "-c", code]), \
                  patch.object(QMessageBox, "warning", side_effect=AssertionError("launch failed")):
@@ -188,7 +225,7 @@ class WindowTests(unittest.TestCase):
         log = self.root / "external.log"
         line = "steps: 26%|██▋ | 2345/8890 [42:44<1:59:20, 1.09s/it]\n"
         log.write_text(line * 2, encoding="utf8")
-        w.follow(log, "읽기 전용")
+        w.follow(log, "Read only")
         self.assertEqual(w.bar.value(), 263)
         self.assertEqual(w.log.blockCount(), 1)
         self.assertFalse(w.stop.isEnabled())

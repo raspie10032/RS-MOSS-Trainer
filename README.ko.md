@@ -10,6 +10,8 @@ MOSS-Image Base의 LoRA와 **전체 DiT 파인튜닝**을 지원합니다. BF16�
 
 Linux에서 순정 LoRA, Ada Boost, Blackwell Boost, 전체 DiT 캐시 생성과 파인튜닝을 한 창에서 실행합니다. Python 소스 배포판으로, 학습 환경과 모델은 별도로 준비하세요. Windows와 WSL2는 실기 검증 전입니다.
 
+[최신 소스판](https://github.com/raspie10032/RS-MOSS-Trainer/archive/refs/heads/main.zip)은 처음 실행하면 영어로 열립니다. 오른쪽 위 **English** 메뉴에서 **한국어**를 선택하면 즉시 전환되고 다음 실행에도 유지됩니다.
+
 [![RS MOSS Trainer의 학습 설정과 예시 로그](docs/desktop.png)](docs/desktop.md)
 
 ## 학습 방식 선택
