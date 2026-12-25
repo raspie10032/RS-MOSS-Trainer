@@ -1,0 +1,274 @@
+diff --git a/anima_train_network.py b/anima_train_network.py
+index d2d7a28..db46bf8 100644
+--- a/anima_train_network.py
++++ b/anima_train_network.py
+@@ -307,8 +307,14 @@ class AnimaNetworkTrainer(train_network.NetworkTrainer):
+         )
+         timesteps = timesteps / 1000.0  # scale to [0, 1] range. timesteps is float32
+ 
+-        # Gradient checkpointing support
+-        if args.gradient_checkpointing:
++        # Non-reentrant torch checkpointing records the parameter graph even
++        # when its inputs do not require gradients. Forcing gradients on cached
++        # Qwen embeddings builds a backward graph through the frozen LLM adapter
++        # on every step; neither those input gradients nor latent gradients are
++        # used by the optimizer. Trainable adapter/DiT LoRAs still record their
++        # own graphs normally. The custom Unsloth autograd.Function needs a
++        # grad-requiring input, so retain its existing behavior.
++        if args.gradient_checkpointing and getattr(args, "unsloth_offload_checkpointing", False):
+             noisy_model_input.requires_grad_(True)
+             for t in text_encoder_conds:
+                 if t is not None and t.dtype.is_floating_point:
+@@ -447,6 +453,24 @@ class AnimaNetworkTrainer(train_network.NetworkTrainer):
+         # CUDA perf switches are independent of torch.compile; apply whenever requested.
+         compile_utils.apply_cuda_optimizations(args)
+ 
++        if getattr(args, "anima_fuse_training_ops", False):
++            if args.compile:
++                raise ValueError("Use either --anima_fuse_training_ops or --compile, not both")
++            from library.anima_training_compute import fuse_training_operations
++            fuse_training_operations(accelerator.unwrap_model(model))
++
++        checkpoint_blocks = getattr(args, "gradient_checkpointing_blocks", None)
++        if checkpoint_blocks is not None:
++            if not args.gradient_checkpointing:
++                raise ValueError("--gradient_checkpointing_blocks requires --gradient_checkpointing")
++            dit = accelerator.unwrap_model(model)
++            dit.enable_gradient_checkpointing(
++                cpu_offload=args.cpu_offload_checkpointing,
++                unsloth_offload=self._use_unsloth_offload_checkpointing,
++                last_n_blocks=checkpoint_blocks,
++            )
++            logger.info(f"Checkpointing {checkpoint_blocks}/{len(dit.blocks)} blocks; other blocks retain activations.")
++
+         if args.compile:
+             # Apply per-block torch.compile to the DiT blocks. Reach the real Anima via
+             # unwrap_model so we mutate the underlying ModuleList regardless of any DDP wrapper.
+@@ -465,7 +489,16 @@ def setup_parser() -> argparse.ArgumentParser:
+     parser = train_network.setup_parser()
+     args_util.add_dit_training_arguments(parser)
+     anima_train_utils.add_anima_training_arguments(parser)
++    parser.add_argument("--anima_fuse_training_ops", action="store_true",
++                        help="Fuse LoRA and pointwise operations; share fixed RoPE trig within a forward. CUDA/Inductor required.")
+     # parser.add_argument("--fp8_scaled", action="store_true", help="Use scaled fp8 for DiT / DiTにスケーリングされたfp8を使う")
++    parser.add_argument(
++        "--gradient_checkpointing_blocks",
++        type=int,
++        default=None,
++        help="Checkpoint only the last N DiT blocks (0-28). More VRAM, fewer repeated forwards. "
++             "Requires --gradient_checkpointing and --blocks_to_swap=0; omitted keeps all blocks.",
++    )
+     parser.add_argument(
+         "--unsloth_offload_checkpointing",
+         action="store_true",
+diff --git a/library/anima_models.py b/library/anima_models.py
+index 8d95d7a..2c9c166 100644
+--- a/library/anima_models.py
++++ b/library/anima_models.py
+@@ -65,23 +65,32 @@ def _apply_rotary_pos_emb_base(
+     tensor_format: str = "sbhd",
+     interleaved: bool = False,
+ ) -> torch.Tensor:
+-    max_seq_len = freqs.shape[0]
++    cached_trig = isinstance(freqs, tuple)
++    max_seq_len = freqs[0].shape[0] if cached_trig else freqs.shape[0]
+     cur_seq_len = t.shape[1] if tensor_format == "bshd" else t.shape[0]
+ 
+     if start_positions is not None:
+         max_offset = torch.max(start_positions)
+         assert max_offset + cur_seq_len <= max_seq_len, f"Rotary Embeddings only supported up to {max_seq_len} sequence length!"
+-        freqs = torch.concatenate([freqs[i : i + cur_seq_len] for i in start_positions], dim=1)
++        if cached_trig:
++            freqs = tuple(torch.concatenate([f[i : i + cur_seq_len] for i in start_positions], dim=1) for f in freqs)
++        else:
++            freqs = torch.concatenate([freqs[i : i + cur_seq_len] for i in start_positions], dim=1)
+ 
+     assert cur_seq_len <= max_seq_len, f"Rotary Embeddings only supported up to {max_seq_len} sequence length!"
+-    freqs = freqs[:cur_seq_len]
+-
+-    if tensor_format == "bshd":
+-        freqs = freqs.transpose(0, 1)
+-    cos_ = torch.cos(freqs).to(t.dtype)
+-    sin_ = torch.sin(freqs).to(t.dtype)
++    if cached_trig:
++        cos_, sin_ = (f[:cur_seq_len] for f in freqs)
++        if tensor_format == "bshd":
++            cos_, sin_ = cos_.transpose(0, 1), sin_.transpose(0, 1)
++        cos_, sin_ = cos_.to(t.dtype), sin_.to(t.dtype)
++    else:
++        freqs = freqs[:cur_seq_len]
++        if tensor_format == "bshd":
++            freqs = freqs.transpose(0, 1)
++        cos_ = torch.cos(freqs).to(t.dtype)
++        sin_ = torch.sin(freqs).to(t.dtype)
+ 
+-    rot_dim = freqs.shape[-1]
++    rot_dim = cos_.shape[-1]
+     t, t_pass = t[..., :rot_dim], t[..., rot_dim:]
+     t = (t * cos_) + (_rotate_half(t, interleaved) * sin_)
+     return torch.cat((t, t_pass), dim=-1)
+@@ -209,6 +218,7 @@ class Attention(nn.Module):
+         self.n_heads = n_heads
+         self.head_dim = head_dim
+         self.qkv_format = qkv_format
++        self._apply_rope = apply_rotary_pos_emb
+         self.query_dim = query_dim
+         self.context_dim = context_dim
+ 
+@@ -262,8 +272,8 @@ class Attention(nn.Module):
+         k = self.k_norm(k)
+         v = self.v_norm(v)
+         if self.is_selfattn and rope_emb is not None:
+-            q = apply_rotary_pos_emb(q, rope_emb, tensor_format=self.qkv_format, fused=False)
+-            k = apply_rotary_pos_emb(k, rope_emb, tensor_format=self.qkv_format, fused=False)
++            q = self._apply_rope(q, rope_emb, tensor_format=self.qkv_format, fused=False)
++            k = self._apply_rope(k, rope_emb, tensor_format=self.qkv_format, fused=False)
+ 
+         return q, k, v
+ 
+@@ -674,6 +684,14 @@ class FinalLayer(nn.Module):
+ 
+ 
+ # Transformer Block (DiT Block)
++def _adaln_modulation(normalized, scale, shift):
++    return normalized * (1 + scale) + shift
++
++
++def _gated_residual(x, gate, result):
++    return x + gate * result
++
++
+ class Block(nn.Module):
+     """Transformer block with self-attention + cross-attention + MLP, each modulated by AdaLN.
+ 
+@@ -691,6 +709,8 @@ class Block(nn.Module):
+     ):
+         super().__init__()
+         self.x_dim = x_dim
++        self._modulate = _adaln_modulation
++        self._residual = _gated_residual
+         self.layer_norm_self_attn = nn.LayerNorm(x_dim, elementwise_affine=False, eps=1e-6)
+         self.self_attn = Attention(
+             x_dim,
+@@ -827,7 +847,7 @@ class Block(nn.Module):
+         B, T, H, W, D = x_B_T_H_W_D.shape
+ 
+         def _adaln_fn(_x, _norm_layer, _scale, _shift):
+-            return _norm_layer(_x) * (1 + _scale) + _shift
++            return self._modulate(_norm_layer(_x), _scale, _shift)
+ 
+         # 1. Self-attention
+         normalized_x = _adaln_fn(x_B_T_H_W_D, self.layer_norm_self_attn, scale_self_attn_B_T_1_1_D, shift_self_attn_B_T_1_1_D)
+@@ -843,7 +863,7 @@ class Block(nn.Module):
+             h=H,
+             w=W,
+         )
+-        x_B_T_H_W_D = x_B_T_H_W_D + gate_self_attn_B_T_1_1_D * result
++        x_B_T_H_W_D = self._residual(x_B_T_H_W_D, gate_self_attn_B_T_1_1_D, result)
+ 
+         # 2. Cross-attention
+         normalized_x = _adaln_fn(x_B_T_H_W_D, self.layer_norm_cross_attn, scale_cross_attn_B_T_1_1_D, shift_cross_attn_B_T_1_1_D)
+@@ -859,12 +879,12 @@ class Block(nn.Module):
+             h=H,
+             w=W,
+         )
+-        x_B_T_H_W_D = result * gate_cross_attn_B_T_1_1_D + x_B_T_H_W_D
++        x_B_T_H_W_D = self._residual(x_B_T_H_W_D, gate_cross_attn_B_T_1_1_D, result)
+ 
+         # 3. MLP
+         normalized_x = _adaln_fn(x_B_T_H_W_D, self.layer_norm_mlp, scale_mlp_B_T_1_1_D, shift_mlp_B_T_1_1_D)
+         result = self.mlp(normalized_x)
+-        x_B_T_H_W_D = x_B_T_H_W_D + gate_mlp_B_T_1_1_D * result
++        x_B_T_H_W_D = self._residual(x_B_T_H_W_D, gate_mlp_B_T_1_1_D, result)
+ 
+         return x_B_T_H_W_D
+ 
+@@ -1076,9 +1096,21 @@ class Anima(nn.Module):
+         self.final_layer.init_weights()
+         self.t_embedding_norm.reset_parameters()
+ 
+-    def enable_gradient_checkpointing(self, cpu_offload: bool = False, unsloth_offload: bool = False):
+-        for block in self.blocks:
+-            block.enable_gradient_checkpointing(cpu_offload=cpu_offload, unsloth_offload=unsloth_offload)
++    def enable_gradient_checkpointing(
++        self, cpu_offload: bool = False, unsloth_offload: bool = False,
++        last_n_blocks: Optional[int] = None,
++    ):
++        # Keep the original all-block behavior unless explicitly configured.
++        count = len(self.blocks) if last_n_blocks is None else last_n_blocks
++        if not 0 <= count <= len(self.blocks):
++            raise ValueError(f"checkpoint blocks must be between 0 and {len(self.blocks)}, got {count}")
++        if self.blocks_to_swap and count != len(self.blocks):
++            raise ValueError("Partial checkpointing requires blocks_to_swap=0; use all blocks when swapping.")
++        for i, block in enumerate(self.blocks):
++            if i >= len(self.blocks) - count:
++                block.enable_gradient_checkpointing(cpu_offload=cpu_offload, unsloth_offload=unsloth_offload)
++            else:
++                block.disable_gradient_checkpointing()
+ 
+     def disable_gradient_checkpointing(self):
+         for block in self.blocks:
+@@ -1248,6 +1280,11 @@ class Anima(nn.Module):
+             padding_mask=padding_mask,
+         )
+ 
++        # Share fixed position trigonometry across Q/K, all layers and checkpoint
++        # replay in this forward only. Never retain a stale resolution/device cache.
++        if getattr(self, "reuse_rope_trig", False) and rope_emb_L_1_1_D is not None and not rope_emb_L_1_1_D.requires_grad:
++            rope_emb_L_1_1_D = (rope_emb_L_1_1_D.cos(), rope_emb_L_1_1_D.sin())
++
+         if timesteps_B_T.ndim == 1:
+             timesteps_B_T = timesteps_B_T.unsqueeze(1)
+         t_embedding_B_T_D, adaln_lora_B_T_3D = self.t_embedder(timesteps_B_T)
+diff --git a/library/anima_training_compute.py b/library/anima_training_compute.py
+new file mode 100644
+index 0000000..e6c16d4
+--- /dev/null
++++ b/library/anima_training_compute.py
+@@ -0,0 +1,30 @@
++"""Narrow training fusion; keep attention, normalization and GEMMs unchanged."""
++import torch
++
++from library.anima_models import _adaln_modulation, _gated_residual, apply_rotary_pos_emb
++
++
++def fuse_training_operations(model, *, fuse_rope=True):
++    if getattr(model, "blocks_to_swap", 0):
++        raise ValueError("Anima training fusion requires blocks_to_swap=0")
++    if next(model.parameters()).device.type != "cuda":
++        raise ValueError("Anima training fusion requires a CUDA device")
++    if getattr(model, "training_operations_fused", False):
++        return
++    # Preserve the eager BF16 roundings rather than accumulate fused chains in
++    # FP32. Whole-block compilation does not meet our gradient comparison gate.
++    options = {"emulate_precision_casts": True}
++    modulate = torch.compile(_adaln_modulation, dynamic=True, options=options)
++    residual = torch.compile(_gated_residual, dynamic=True, options=options)
++    rotate = torch.compile(apply_rotary_pos_emb, dynamic=True, options=options) if fuse_rope else None
++    for module in model.modules():
++        owner = getattr(module.forward, "__self__", None)
++        if hasattr(owner, "lora_down"):
++            module.forward = torch.compile(module.forward, dynamic=True, options=options)
++        if rotate is not None and hasattr(module, "_apply_rope"):
++            module._apply_rope = rotate
++    for block in model.blocks:
++        block._modulate = modulate
++        block._residual = residual
++    model.reuse_rope_trig = True
++    model.training_operations_fused = True
+diff --git a/library/training_resume.py b/library/training_resume.py
+new file mode 100644
+index 0000000..b994008
+--- /dev/null
++++ b/library/training_resume.py
+@@ -0,0 +1,10 @@
++"""Convert saved optimizer steps to epoch/batch offsets without losing progress."""
++import math
++
++
++def resume_offsets(update_steps, batches_per_epoch, accumulation_steps):
++    if update_steps < 0 or batches_per_epoch < 1 or accumulation_steps < 1:
++        raise ValueError("Invalid saved steps or dataloader dimensions")
++    updates_per_epoch = math.ceil(batches_per_epoch / accumulation_steps)
++    epoch, updates_in_epoch = divmod(update_steps, updates_per_epoch)
++    return epoch, updates_in_epoch * accumulation_steps

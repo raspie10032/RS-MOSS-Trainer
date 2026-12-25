@@ -2,6 +2,8 @@
 
 [English](README.md) · **한국어**
 
+[MOSS · Anima 듀얼 GPU LoRA](dual_gpu/) · Ada와 Blackwell을 함께 쓰는 Linux 실험용 CLI입니다. CPU에서 AdamW를 비동기로 실행합니다.
+
 MOSS-Image Base의 LoRA와 **전체 DiT 파인튜닝**을 지원합니다. BF16을 지원하는 NVIDIA GPU 한 장을 사용합니다.
 
 **[GUI 다운로드](https://github.com/raspie10032/RS-MOSS-Trainer/releases/latest) · [설치와 사용법](docs/desktop.md)**

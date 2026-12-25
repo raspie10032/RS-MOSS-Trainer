@@ -1,0 +1,15 @@
+RS MOSS Trainer
+Copyright 2026 RS MOSS Trainer contributors
+
+RS code and modifications are licensed under Apache-2.0. See LICENSE.
+
+moss.patch modifies the MOSS training entry point and model from
+kohya-ss/sd-scripts v0.12.2, including its OpenMOSS-derived implementation.
+Upstream copyright and notices are retained in the installed sources.
+See licenses/sd-scripts.md and https://github.com/kohya-ss/sd-scripts
+
+build_kernel.py specializes FlashAttention 2.8.3.post2 headers locally.
+rs_moss/kv.cu uses FlashAttention and CUTLASS. See licenses/FlashAttention.txt,
+licenses/AUTHORS and licenses/CUTLASS.txt for their respective notices.
+Their source archives and built objects are not included here.
+The model, training data and third-party dependencies are distributed separately.

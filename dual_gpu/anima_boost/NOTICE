@@ -1,0 +1,15 @@
+RS Anima training boost
+Copyright 2026 RS Anima training boost contributors
+
+RS code and modifications are licensed under Apache-2.0. See LICENSE.
+
+The Anima trainer uses the original training loop and model definitions from
+kohya-ss/sd-scripts v0.12.2 via a subclass and scoped runtime hooks.
+Upstream copyright and notices are retained in the installed sources.
+See licenses/sd-scripts.md and https://github.com/kohya-ss/sd-scripts
+
+build_kernel.py specializes FlashAttention 2.8.3.post2 headers locally.
+boost/kv.cu uses FlashAttention and CUTLASS. See licenses/FlashAttention.txt,
+licenses/AUTHORS and licenses/CUTLASS.txt for their respective notices.
+The local build artifact is for testing. Rebuild from sources for a new environment.
+The model, training data and third-party dependencies are distributed separately.

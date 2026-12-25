@@ -1,0 +1,262 @@
+diff --git a/library/moss_image_models.py b/library/moss_image_models.py
+index 143ae50..18abb4f 100644
+--- a/library/moss_image_models.py
++++ b/library/moss_image_models.py
+@@ -60,18 +60,26 @@ class MossImageRMSNorm(nn.Module):
+         return y.to(x.dtype) * self.weight
+ 
+ 
+-def situ_glu(hidden: torch.Tensor, gate: torch.Tensor) -> torch.Tensor:
++def situ_glu(hidden: torch.Tensor, gate: torch.Tensor, boost: bool = False) -> torch.Tensor:
+     """SiTU-GLU activation used by MOSS-Image FFNs."""
++    if boost:
++        from library import moss_training_ops
++        if moss_training_ops.can_fuse_situ(hidden, gate):
++            return moss_training_ops.situ(hidden, gate)
+     return (4.0 * torch.tanh(gate / 4.0) * torch.sigmoid(gate)) * (25.0 * torch.tanh(hidden / 25.0))
+ 
+ 
+-def apply_rope(x: torch.Tensor, rope: torch.Tensor) -> torch.Tensor:
++def apply_rope(x: torch.Tensor, rope: torch.Tensor, boost: bool = False) -> torch.Tensor:
+     """Apply rotary embedding.
+ 
+     Args:
+         x: [B, L, H, D]
+         rope: [B, L, D] (first half: sin, second half: cos) or [1, L, D]
+     """
++    if boost:
++        from library import moss_training_ops
++        if moss_training_ops.can_fuse_rope(x, rope):
++            return moss_training_ops.rotate(x, rope)
+     sin, cos = rope.chunk(2, -1)
+     sin = torch.cat((sin, sin), -1).unsqueeze(-2)  # [B, L, 1, D]
+     cos = torch.cat((cos, cos), -1).unsqueeze(-2)
+@@ -80,7 +88,8 @@ def apply_rope(x: torch.Tensor, rope: torch.Tensor) -> torch.Tensor:
+ 
+ 
+ def moss_attention(
+-    q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, rope: torch.Tensor, attn_params: AttentionParams
++    q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, rope: torch.Tensor, attn_params: AttentionParams,
++    boost: bool = False,
+ ) -> torch.Tensor:
+     """Rotate q/k, run attention and flatten heads.
+ 
+@@ -90,8 +99,8 @@ def moss_attention(
+     Returns:
+         [B, L, H*D]
+     """
+-    q = apply_rope(q, rope).to(v.dtype)
+-    k = apply_rope(k, rope).to(v.dtype)
++    q = apply_rope(q, rope, boost).to(v.dtype)
++    k = apply_rope(k, rope, boost).to(v.dtype)
+     qkv = [q, k, v]
+     del q, k, v
+     return attention(qkv, attn_params=attn_params)
+@@ -103,6 +112,7 @@ class MossImageTextBlock(nn.Module):
+     def __init__(self, dim: int, ffn_dim: int, heads: int):
+         super().__init__()
+         self.heads = heads
++        self.moss_boost = False
+         self.norm1 = MossImageRMSNorm(dim)
+         self.norm2 = MossImageRMSNorm(dim)
+         self.q_norm = MossImageRMSNorm(dim // heads)
+@@ -128,13 +138,14 @@ class MossImageTextBlock(nn.Module):
+         self.unsloth_offload_checkpointing = False
+ 
+     def _forward(self, x: torch.Tensor, rope: torch.Tensor, attn_params: AttentionParams) -> torch.Tensor:
++        boost = self.moss_boost and self.training and torch.is_grad_enabled()
+         q, k, v = self.qkv(self.norm1(x)).chunk(3, -1)
+         q = self.q_norm(q.unflatten(-1, (self.heads, -1)))
+         k = self.k_norm(k.unflatten(-1, (self.heads, -1)))
+         v = v.unflatten(-1, (self.heads, -1))
+-        x = x + self.proj(moss_attention(q, k, v, rope, attn_params))
++        x = x + self.proj(moss_attention(q, k, v, rope, attn_params, boost))
+         y = self.norm2(x)
+-        return x + self.ffn_down(situ_glu(self.ffn_up(y), self.ffn_gate(y)))
++        return x + self.ffn_down(situ_glu(self.ffn_up(y), self.ffn_gate(y), boost))
+ 
+     def forward(self, x: torch.Tensor, rope: torch.Tensor, attn_params: AttentionParams) -> torch.Tensor:
+         return _checkpointed_forward(self, self._forward, x, rope, attn_params)
+@@ -174,6 +185,7 @@ class MossImageBlock(nn.Module):
+     def __init__(self, dim: int, ffn_dim: int, heads: int):
+         super().__init__()
+         self.heads = heads
++        self.moss_boost = False
+         self.norm1 = MossImageRMSNorm(dim)
+         self.norm2 = MossImageRMSNorm(dim)
+         self.q_norm = MossImageRMSNorm(dim // heads)
+@@ -204,6 +216,7 @@ class MossImageBlock(nn.Module):
+             modulation: [B, 6, D]
+             attn_params: attention parameters built from the text mask (img_len = N)
+         """
++        boost = self.moss_boost and self.training and torch.is_grad_enabled()
+         shift_a, scale_a, gate_a, shift_f, scale_f, gate_f = modulation.unbind(1)
+         y = self.norm1(x) * (1 + scale_a[:, None]) + shift_a[:, None]
+         # compute dtype of the block: the norm weight is always floating point (the projections may be ConvRot INT8)
+@@ -213,11 +226,11 @@ class MossImageBlock(nn.Module):
+         k = self.k_norm(self.proj.k(y).unflatten(-1, (self.heads, -1)))
+         v = self.proj.v(y).unflatten(-1, (self.heads, -1))
+         del y
+-        x = x + self.proj.o(moss_attention(q, k, v, rope, attn_params)) * gate_a[:, None]
++        x = x + self.proj.o(moss_attention(q, k, v, rope, attn_params, boost)) * gate_a[:, None]
+         y = self.norm2(x) * (1 + scale_f[:, None]) + shift_f[:, None]
+         hidden, gate = self.proj.ffn_up_gate(y.to(dtype)).chunk(2, -1)
+         del y
+-        return x + self.proj.ffn_down(situ_glu(hidden, gate)) * gate_f[:, None]
++        return x + self.proj.ffn_down(situ_glu(hidden, gate, boost)) * gate_f[:, None]
+ 
+     def forward(
+         self, x: torch.Tensor, rope: torch.Tensor, modulation: torch.Tensor, attn_params: AttentionParams
+@@ -331,6 +344,7 @@ class MossImage(nn.Module):
+         self.latent_channels = latent_channels
+         self.attn_mode = attn_mode
+         self.split_attn = split_attn
++        self.moss_boost = False
+ 
+         self.video_embedder = nn.Linear(latent_channels, dim)
+         self.text_embedder = MossImageTextEmbedder(text_dim, dim, ffn_dim, num_heads)
+@@ -354,6 +368,24 @@ class MossImage(nn.Module):
+     def dtype(self) -> torch.dtype:
+         return self.video_embedder.weight.dtype
+ 
++    def set_moss_boost(self, enabled: bool, device=None):
++        """Enable only between training steps, before creating a checkpoint graph."""
++        if enabled:
++            from library import moss_training_ops
++            moss_training_ops.check_kernels(device or self.device, situ_glu, apply_rope)
++        self.moss_boost = enabled
++        for block in (*self.text_embedder.blocks, *self.layers):
++            block.moss_boost = enabled
++
++    def _attention_params(self, img_len, mask):
++        params = AttentionParams.create_attention_params_from_mask(self.attn_mode, self.split_attn, img_len, mask)
++        # Torch SDPA uses these lengths only for a host-side equality test and
++        # slice bound. Reuse one copy across all layers and recomputations.
++        if (self.moss_boost and self.training and torch.is_grad_enabled()
++                and self.attn_mode == "torch" and not self.split_attn and params.seqlens is not None):
++            params.seqlens = params.seqlens.cpu()
++        return params
++
+     # gradient checkpointing
+ 
+     def enable_gradient_checkpointing(self, cpu_offload: bool = False, unsloth_offload: bool = False):
+@@ -472,12 +504,12 @@ class MossImage(nn.Module):
+         video = self.video_embedder(video)
+         rope = self.rope(height, width, text_len, text_lens).to(video.dtype)  # [B, N + L, head_dim]
+ 
+-        txt_attn_params = AttentionParams.create_attention_params_from_mask(self.attn_mode, self.split_attn, 0, context_mask)
++        txt_attn_params = self._attention_params(0, context_mask)
+         text = self.text_embedder(context, rope[:, img_len:], txt_attn_params)
+         hidden = torch.cat((video, text), 1)
+         del video, text
+ 
+-        attn_params = AttentionParams.create_attention_params_from_mask(self.attn_mode, self.split_attn, img_len, context_mask)
++        attn_params = self._attention_params(img_len, context_mask)
+ 
+         for layer_index, layer in enumerate(self.layers):
+             if self.blocks_to_swap:
+diff --git a/moss_image_train_network.py b/moss_image_train_network.py
+index 00c1091..170371a 100644
+--- a/moss_image_train_network.py
++++ b/moss_image_train_network.py
+@@ -1,6 +1,7 @@
+ # MOSS-Image LoRA training script
+ 
+ import argparse
++import os
+ from typing import Any, Optional, Union
+ 
+ import torch
+@@ -50,6 +51,28 @@ class MossImageNetworkTrainer(train_network.NetworkTrainer):
+         self.dit_convrot_int8 = False
+         self.text_encoder_convrot_int8 = False
+ 
++    def train(self, args):
++        if not getattr(args, "moss_deterministic", False):
++            return super().train(args)
++
++        # Set before the first cuBLAS handle, and restore caller settings even on failure.
++        previous = os.environ.get("CUBLAS_WORKSPACE_CONFIG")
++        if previous not in (None, ":4096:8", ":16:8"):
++            raise ValueError("--moss_deterministic requires CUBLAS_WORKSPACE_CONFIG=:4096:8 or :16:8")
++        was_enabled = torch.are_deterministic_algorithms_enabled()
++        warn_only = torch.is_deterministic_algorithms_warn_only_enabled()
++        try:
++            os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
++            torch.use_deterministic_algorithms(True)
++            logger.info("MOSS deterministic algorithms enabled")
++            return super().train(args)
++        finally:
++            torch.use_deterministic_algorithms(was_enabled, warn_only=warn_only)
++            if previous is None:
++                os.environ.pop("CUBLAS_WORKSPACE_CONFIG", None)
++            else:
++                os.environ["CUBLAS_WORKSPACE_CONFIG"] = previous
++
+     def assert_extra_args(
+         self,
+         args,
+@@ -57,6 +80,12 @@ class MossImageNetworkTrainer(train_network.NetworkTrainer):
+         val_dataset_group: Optional[DatasetGroup],
+     ):
+         flux_train_utils.log_timestep_sampling_info(args)
++        if getattr(args, "moss_boost", False) and (
++            args.mixed_precision != "bf16" or not args.gradient_checkpointing or args.compile or args.torch_compile or args.split_attn or args.convrot_int8
++            or args.attn_mode not in (None, "torch") or args.xformers
++            or args.cpu_offload_checkpointing or args.unsloth_offload_checkpointing
++        ):
++            raise ValueError("--moss_boost requires a BF16 DiT, torch attention, gradient checkpointing and no compile or activation offload")
+ 
+         assert args.text_encoder is not None, "--text_encoder (Qwen3.5-9B checkpoint) is required / --text_encoder（Qwen3.5-9B のチェックポイント）を指定してください"
+         assert args.vae is not None, "--vae (FLUX.2 VAE checkpoint) is required / --vae（FLUX.2 VAE のチェックポイント）を指定してください"
+@@ -189,6 +218,14 @@ class MossImageNetworkTrainer(train_network.NetworkTrainer):
+             convrot_int8_bwd=args.convrot_int8_bwd,
+         )
+         self.dit_convrot_int8 = convrot_int8_utils.is_convrot_int8_model(model)
++        if getattr(args, "moss_boost", False):
++            if self.dit_convrot_int8 or weight_dtype != torch.bfloat16 or accelerator.device.type != "cuda":
++                raise ValueError("--moss_boost requires the unquantized BF16 MOSS DiT on CUDA")
++            try:
++                model.set_moss_boost(True, accelerator.device)
++            except ImportError as exc:
++                raise RuntimeError("MOSS Boost requires Triton. Disable --moss_boost to use eager training.") from exc
++            logger.info("MOSS Boost enabled (BF16 SiTU-GLU, RoPE, shared sequence lengths), kernel preflight passed")
+ 
+         # The base NetworkTrainer only calls enable_gradient_checkpointing(cpu_offload=...); unsloth is re-applied in
+         # prepare_unet_with_accelerator.
+@@ -209,7 +246,25 @@ class MossImageNetworkTrainer(train_network.NetworkTrainer):
+     # region strategies
+ 
+     def get_tokenize_strategy(self, args):
+-        return strategy_moss_image.MossImageTokenizeStrategy(args.moss_max_token_length, args.tokenizer_cache_dir)
++        try:
++            return strategy_moss_image.MossImageTokenizeStrategy(args.moss_max_token_length, args.tokenizer_cache_dir)
++        except OSError:
++            # Some transformers versions request an extra model config for a repo ID.
++            # The MOSS tokenizer subdirectory can stand alone in an offline snapshot.
++            if args.tokenizer_cache_dir is not None:
++                raise
++            from huggingface_hub import try_to_load_from_cache
++
++            config = try_to_load_from_cache(
++                moss_image_utils.TOKENIZER_ID, f"{moss_image_utils.TOKENIZER_SUBFOLDER}/tokenizer_config.json"
++            )
++            if not isinstance(config, str):
++                raise
++            folder = os.path.dirname(config)  # keep the snapshot path, not the blob symlink target
++            if not os.path.isfile(os.path.join(folder, "tokenizer.json")):
++                raise
++            logger.info("Retrying with the cached MOSS tokenizer directory %s", folder)
++            return strategy_moss_image.MossImageTokenizeStrategy(args.moss_max_token_length, folder)
+ 
+     def get_tokenizers(self, tokenize_strategy: strategy_moss_image.MossImageTokenizeStrategy):
+         return [tokenize_strategy.tokenizer]
+@@ -501,6 +556,8 @@ class MossImageNetworkTrainer(train_network.NetworkTrainer):
+ 
+ def setup_parser() -> argparse.ArgumentParser:
+     parser = train_network.setup_parser()
++    parser.add_argument("--moss_boost", action="store_true", help="Enable BF16 training kernels for MOSS LoRA on CUDA")
++    parser.add_argument("--moss_deterministic", action="store_true", help="Require deterministic PyTorch algorithms with or without MOSS Boost")
+     args_util.add_dit_training_arguments(parser)
+     moss_image_train_utils.add_moss_image_model_arguments(parser)
+     moss_image_train_utils.add_moss_image_training_arguments(parser)
