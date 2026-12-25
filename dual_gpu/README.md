@@ -1,8 +1,9 @@
 # Dual GPU LoRA · MOSS and Anima
 
 Experimental Linux CLI for one Ada GPU (SM 8.9) and one Blackwell GPU (SM 12.0).
-The [single-GPU trainer](../README.md) has a separate runtime. This directory
-contains the training code only. No desktop integration or full fine-tuning.
+The [single-GPU trainer](../README.md) has a separate runtime. This CLI supports LoRA training only.
+
+[Training reports and epoch data](reports/) · MOSS (5,812 images/h) and Anima (13,700 images/h)
 
 | Preset | Ada forward / input gradient | Blackwell forward / input gradient | Rank / alpha | Images per group |
 |---|---|---|---:|---:|

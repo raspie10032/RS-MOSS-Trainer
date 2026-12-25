@@ -2,7 +2,7 @@
 
 **English** · [한국어](README.ko.md)
 
-[Dual GPU LoRA for MOSS and Anima](dual_gpu/) · Experimental Linux CLI for Ada + Blackwell with asynchronous CPU AdamW.
+[Dual GPU LoRA for MOSS and Anima](dual_gpu/) · Experimental Linux CLI for Ada + Blackwell with asynchronous CPU AdamW. [Training reports](dual_gpu/reports/)
 
 Train **LoRA adapters** or **fine-tune the full MOSS-Image Base diffusion transformer (DiT)** on a single NVIDIA GPU with BF16 support.
 
